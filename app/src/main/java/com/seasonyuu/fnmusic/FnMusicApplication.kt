@@ -25,6 +25,7 @@ class FnMusicApplication : Application(), SingletonImageLoader.Factory {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        PlayerDependencies.useEqualizer(graph.equalizer)
         PlayerDependencies.initialize(
             context = this,
             httpClient = graph.network.httpClient,

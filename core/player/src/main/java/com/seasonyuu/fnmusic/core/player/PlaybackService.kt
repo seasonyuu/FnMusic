@@ -2,14 +2,19 @@ package com.seasonyuu.fnmusic.core.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Handler
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.session.CacheBitmapLoader
@@ -19,11 +24,18 @@ import androidx.media3.session.MediaSessionService
 import com.seasonyuu.fnmusic.core.model.TrackId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.android.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 class PlaybackService : MediaSessionService() {
     private lateinit var outputs: PlaybackOutputs
@@ -43,15 +55,19 @@ class PlaybackService : MediaSessionService() {
         lateinit var playbackPlayer: ExoPlayer
         var localRouter: AndroidLocalAudioRouter? = null
         outputs = PlaybackOutputs(this, player = { playbackPlayer }, localRouter = { localRouter })
+        val equalizer = PlayerDependencies.equalizer
+        val defaultEq = com.seasonyuu.fnmusic.core.model.EqualizerSettings()
+        lateinit var localSink: AudioSink
         val renderers = object : androidx.media3.exoplayer.DefaultRenderersFactory(this) {
             override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean,
                 enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink =
-                AirPlayAudioSink(androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                AirPlayAudioSink(DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(false)
+                    .setAudioProcessors(arrayOf(EqualizerAudioProcessor { equalizer?.settings?.value ?: defaultEq }))
                     .setAudioTrackProvider { config, attributes, sessionId ->
-                        androidx.media3.exoplayer.audio.DefaultAudioSink.AudioTrackProvider.DEFAULT
+                        PlayerDependencies.audioTrackProvider
                             .getAudioTrack(config, attributes, sessionId).also { localRouter?.attach(it) }
-                    }.build(), invalidateLocalTrack = { localRouter?.invalidateTrack() }) { outputs.connection }
+                    }.build().also { localSink = it }, invalidateLocalTrack = { localRouter?.invalidateTrack() }, equalizer = equalizer) { outputs.connection }
         }
         val player = ExoPlayer.Builder(this, renderers)
             .setMediaSourceFactory(QualityMediaSourceFactory(this))
@@ -62,6 +78,14 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
         playbackPlayer = player
+        equalizer?.let { controller ->
+            scope.launch {
+                val rendererDispatcher = Handler(player.playbackLooper).asCoroutineDispatcher()
+                player.observeEqualizerOutput(controller, isLocal = { outputs.connection == null }) { format ->
+                    withContext(rendererDispatcher) { localSink.supportsFormat(format) }
+                }
+            }
+        }
         localRouter = AndroidLocalAudioRouter(this, player::setPreferredAudioDevice, player::pause)
         scope.launch {
             while (true) { outputs.tickLocalRoutes(); delay(250) }
@@ -140,6 +164,7 @@ class PlaybackService : MediaSessionService() {
             player.release()
             release()
         }
+        PlayerDependencies.equalizer?.encoded?.value = false
         session = null
         super.onDestroy()
     }
@@ -147,4 +172,82 @@ class PlaybackService : MediaSessionService() {
     companion object {
         const val ACTION_OPEN_PLAYER = "com.seasonyuu.fnmusic.OPEN_PLAYER"
     }
+}
+
+@OptIn(UnstableApi::class)
+internal suspend fun ExoPlayer.observeEqualizerOutput(
+    controller: PlaybackEqualizer,
+    isLocal: () -> Boolean,
+    supportsEncoded: suspend (Format) -> Boolean,
+) {
+    var wasEnabled = false
+    var switchedItem: MediaItem? = null
+    controller.settings.map { it.enabled }.distinctUntilChanged().collectLatest { enabled ->
+        val previouslyEnabled = wasEnabled
+        wasEnabled = enabled
+        if (enabled) {
+            val item = currentMediaItem ?: return@collectLatest
+            if (isLocal() && awaitPcmSwitch(item, controller, isLocal)) {
+                switchedItem = item
+                reprepareAtCurrentPosition()
+            }
+        } else if (previouslyEnabled) {
+            val item = currentMediaItem
+            val switchingThisItem = item != null && item.isSameQueueEntry(switchedItem)
+            switchedItem = null
+            if (item == null || !isLocal() || !canReprepare()) return@collectLatest
+            val format = audioFormat
+            // A fast second tap can arrive before the renderer publishes its new format.
+            // Also handle tracks that started with EQ enabled and never reported encoded output.
+            val restore = if (format == null || controller.encoded.value) switchingThisItem
+                else format.sampleMimeType != MimeTypes.AUDIO_RAW && supportsEncoded(format)
+            if (restore && isLocal() && item.isSameQueueEntry(currentMediaItem) && canReprepare()) reprepareAtCurrentPosition()
+        }
+    }
+}
+
+private fun MediaItem.isSameQueueEntry(other: MediaItem?): Boolean {
+    val entryId = mediaMetadata.extras?.getString(QUEUE_ENTRY_ID) ?: return this == other
+    return entryId == other?.mediaMetadata?.extras?.getString(QUEUE_ENTRY_ID)
+}
+
+@OptIn(UnstableApi::class)
+private suspend fun ExoPlayer.awaitPcmSwitch(
+    item: MediaItem,
+    controller: PlaybackEqualizer,
+    isLocal: () -> Boolean,
+): Boolean {
+    // The sink, timeline and input format can become ready in any order.
+    controller.encoded.first { it }
+    val changes = Channel<Unit>(Channel.CONFLATED)
+    val listener = object : AnalyticsListener {
+        override fun onEvents(player: Player, events: AnalyticsListener.Events) {
+            if (events.containsAny(AnalyticsListener.EVENT_TIMELINE_CHANGED,
+                    AnalyticsListener.EVENT_PLAYBACK_STATE_CHANGED, AnalyticsListener.EVENT_MEDIA_ITEM_TRANSITION,
+                    AnalyticsListener.EVENT_AUDIO_INPUT_FORMAT_CHANGED)) {
+                changes.trySend(Unit)
+            }
+        }
+    }
+    addAnalyticsListener(listener)
+    try {
+        while (item.isSameQueueEntry(currentMediaItem) && isLocal() &&
+            controller.settings.value.enabled && controller.encoded.value) {
+            if (canReprepare()) audioFormat?.let { return canDecodeToPcm(it) }
+            changes.receive()
+        }
+        return false
+    } finally {
+        removeAnalyticsListener(listener)
+    }
+}
+
+private fun ExoPlayer.canReprepare() =
+    (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING) && isCurrentMediaItemSeekable
+
+private fun ExoPlayer.reprepareAtCurrentPosition() {
+    val position = currentPosition
+    stop()
+    seekTo(position)
+    prepare()
 }

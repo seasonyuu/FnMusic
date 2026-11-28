@@ -1,6 +1,7 @@
 package com.seasonyuu.fnmusic
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import androidx.room.Room
 import com.seasonyuu.fnmusic.core.model.PlayableTrack
@@ -9,6 +10,7 @@ import com.seasonyuu.fnmusic.core.network.ConnectionPolicy
 import com.seasonyuu.fnmusic.core.network.CredentialVault
 import com.seasonyuu.fnmusic.core.network.NetworkRuntime
 import com.seasonyuu.fnmusic.core.network.SessionCoordinator
+import com.seasonyuu.fnmusic.core.player.PlaybackEqualizer
 import com.seasonyuu.fnmusic.core.player.Media3PlayerController
 import com.seasonyuu.fnmusic.data.FnMusicDatabase
 import com.seasonyuu.fnmusic.data.MusicCatalogRepository
@@ -41,7 +43,8 @@ class AppGraph(context: Context) {
         java.io.File(context.filesDir, "amll"), settings, database.lyricsChoices(), catalog::lyrics, online = onlineLyrics,
     )
     val player = Media3PlayerController(context)
-    private val playbackScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    private val playbackScope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    val equalizer = PlaybackEqualizer(playbackScope, read = { settings.equalizer.first() }, write = settings::setEqualizer)
     val sleepTimer = com.seasonyuu.fnmusic.core.player.DefaultSleepTimerController(
         scope = playbackScope,
         now = android.os.SystemClock::elapsedRealtime,

@@ -3,6 +3,7 @@ package com.seasonyuu.fnmusic.core.player
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.TransferListener
 import android.net.Uri
@@ -22,6 +23,13 @@ import java.io.File
 
 @UnstableApi
 object PlayerDependencies {
+    @set:androidx.annotation.VisibleForTesting
+    @Volatile var audioTrackProvider = DefaultAudioSink.AudioTrackProvider.DEFAULT
+
+    internal var equalizer: PlaybackEqualizer? = null
+        private set
+    fun useEqualizer(controller: PlaybackEqualizer) { equalizer = controller }
+
     private var cache: SimpleCache? = null
     private val evictor = PlaybackCacheEvictor(512L * 1024L * 1024L)
     @Volatile private var writeEnabled = true
