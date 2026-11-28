@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ internal fun PlayerMoreMenu(
     onOpenChange: (Boolean) -> Unit = {},
     surfaceColor: Color,
 ) {
+    val openEqualizer = LocalOpenEqualizer.current
     val controller = LocalSleepTimerController.current
     val state = controller?.state?.collectAsState()?.value
     var sheetOpen by remember { mutableStateOf(false) }
@@ -45,7 +47,10 @@ internal fun PlayerMoreMenu(
         preferAboveAnchor = true, tint = FnTextPrimary.copy(alpha = .82f),
         onOpenChange = { latestOpenChange(it || sheetOpen) }, surfaceColor = surfaceColor,
         actionIds = listOf("artist", "album", "playlist", "lyrics", "info"),
-        extraActions = if (controller != null && state != null) listOf(TrackMenuAction(
+        extraActions = listOfNotNull(openEqualizer?.let { open -> TrackMenuAction(
+            LiquidMenuItem("equalizer", "均衡器", icon = { Icon(androidx.compose.material.icons.Icons.Rounded.Equalizer, null) }),
+            retireSession = true, invoke = open,
+        ) }) + if (controller != null && state != null) listOf(TrackMenuAction(
             LiquidMenuItem("sleep-timer", "定时关闭", icon = { Icon(Icons.Rounded.Timer, null) },
                 trailingText = if (state.enabled) com.seasonyuu.fnmusic.core.model.formatSleepTimer(state.remainingSeconds) else null),
             retireSession = true,

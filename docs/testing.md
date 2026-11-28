@@ -68,6 +68,38 @@ Report the checks actually run and their outcome, plus any skipped checks and
 remaining manual acceptance. Rerun affected checks after a fix; a passing run need
 not be repeated unless a later change invalidates it.
 
+## Equalizer on Pixel 10 Pro Fold
+
+The opt-in fold tests use the debug activity's generated WAV tracks and the real MediaSession. They exercise both editor entries, change the emulator posture and font scale, and restore display settings and the previous EQ configuration. Starting the fixture replaces the current playback queue. Choose the Pixel 10 Pro Fold AVD by name and confirm its serial before running.
+
+Build locally and install in place. Run the named instrumentation classes directly to preserve installed apps and data:
+
+```sh
+./gradlew testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :core:player:assembleDebugAndroidTest
+adb -s "$TEST_EMULATOR_SERIAL" emu avd name
+adb -s "$TEST_EMULATOR_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$TEST_EMULATOR_SERIAL" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s "$TEST_EMULATOR_SERIAL" install -r core/player/build/outputs/apk/androidTest/debug/player-debug-androidTest.apk
+adb -s "$TEST_EMULATOR_SERIAL" shell am instrument -w -e equalizer_fold true \
+  -e class com.seasonyuu.fnmusic.EqualizerFoldTest \
+  com.seasonyuu.fnmusic.debug.test/androidx.test.runner.AndroidJUnitRunner
+adb -s "$TEST_EMULATOR_SERIAL" shell am instrument -w -r \
+  -e class com.seasonyuu.fnmusic.core.player.EqualizerAudioProcessorTest,com.seasonyuu.fnmusic.core.player.EqualizerPlaybackRestartTest,com.seasonyuu.fnmusic.core.player.AirPlayAudioSinkTest \
+  com.seasonyuu.fnmusic.core.player.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+The fold tests save screenshots in the debug app's cache. For example, retrieve the inner display in light appearance with `adb -s "$TEST_EMULATOR_SERIAL" exec-out run-as com.seasonyuu.fnmusic.debug cat cache/equalizer-inside-light.png > inside-light.png`. The audio tests report p99 processing time for 10 ms stereo buffers and steady-state AudioTrack underruns. Real receiver and Bluetooth listening are separate manual checks.
+
+For cold-start verification, unlock the same emulator and run the following phases as separate instrumentation invocations. Check that each reports one passing test. The seed phase saves the previous EQ settings and persists a 500 Hz cut. The verify phase checks the new process ID, plays the fixture through the MediaSession, and measures the PCM written to the local AudioTrack. It restores the previous settings on exit. If interrupted between phases, repeat the command with `-e equalizer_cold restore` to recover the saved settings.
+
+```sh
+for phase in seed verify; do
+  adb -s "$TEST_EMULATOR_SERIAL" shell am instrument -w -r -e equalizer_cold "$phase" \
+    -e class com.seasonyuu.fnmusic.EqualizerColdPlaybackTest \
+    com.seasonyuu.fnmusic.debug.test/androidx.test.runner.AndroidJUnitRunner
+done
+```
+
 ## Sleep timer offline acceptance
 
 The debug APK includes `SleepTimerVerificationActivity`, which generates local quiet

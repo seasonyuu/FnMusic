@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
@@ -27,11 +28,12 @@ class SleepTimerVerificationActivity : ComponentActivity() {
         val graph = (application as FnMusicApplication).graph
         val player = graph.player
         setContent {
-            var dark by remember { mutableStateOf(true) }
-            var showingPlayer by remember { mutableStateOf(false) }
-            var requestPlayer by remember { mutableStateOf(false) }
+            var dark by rememberSaveable { mutableStateOf(true) }
+            var showingPlayer by rememberSaveable { mutableStateOf(false) }
+            var requestPlayer by rememberSaveable { mutableStateOf(false) }
             var tracks by remember { mutableStateOf<List<PlayableTrack>>(emptyList()) }
             val state by player.state.collectAsState()
+            val glass by graph.settings.liquidGlass.collectAsState(initial = LiquidGlassPreference())
             LaunchedEffect(Unit) {
                 tracks = withContext(Dispatchers.IO) {
                     val file = File(cacheDir, "sleep-timer-verification.wav")
@@ -70,7 +72,8 @@ class SleepTimerVerificationActivity : ComponentActivity() {
                         }) { Text("播放本地音频") }
                     }
                     if (showingPlayer) MusicShell(
-                        state = MusicUiState(), playerState = state, sleepTimer = graph.sleepTimer,
+                        state = MusicUiState(liquidGlassEnabled = glass.enabled, liquidGlassBlur = glass.multiplier),
+                        playerState = state, sleepTimer = graph.sleepTimer, equalizer = graph.equalizer,
                         pagedTracks = { flowOf(PagingData.empty()) }, pagedAlbums = { flowOf(PagingData.empty()) },
                         pagedArtists = flowOf(PagingData.empty()), pagedArtistTracks = { flowOf(PagingData.empty()) },
                         pagedArtistAlbums = { flowOf(PagingData.empty()) }, pagedFavorites = flowOf(PagingData.empty()),

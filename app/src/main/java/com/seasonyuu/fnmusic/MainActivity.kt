@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
                     MusicShell(
                         state = music,
                         playerState = player,
+                        equalizer = viewModel.equalizer,
                         sleepTimer = viewModel.sleepTimer,
                         pagedTracks = viewModel::pagedTracks,
                         pagedAlbums = viewModel::pagedAlbums,

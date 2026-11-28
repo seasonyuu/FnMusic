@@ -6,6 +6,8 @@ import com.seasonyuu.fnmusic.core.model.StreamingQuality
 import com.seasonyuu.fnmusic.core.model.StreamingQualityPreference
 import com.seasonyuu.fnmusic.core.model.PlaybackCachePreference
 import androidx.datastore.preferences.core.intPreferencesKey
+import com.seasonyuu.fnmusic.core.model.EqualizerPreset
+import com.seasonyuu.fnmusic.core.model.EqualizerSettings
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.seasonyuu.fnmusic.core.model.LiquidGlassPreference
@@ -25,6 +27,25 @@ class SettingsStore internal constructor(private val dataStore: DataStore<Prefer
     constructor(context: Context) : this(PreferenceDataStoreFactory.create {
         context.applicationContext.preferencesDataStoreFile("settings")
     })
+
+    val equalizer = dataStore.data.map { prefs ->
+        val preset = EqualizerPreset.entries.find { it.name == prefs[stringPreferencesKey("eq_preset")] }
+        val custom = prefs[stringPreferencesKey("eq_custom")]?.split(',')?.map { it.toIntOrNull() }
+        EqualizerSettings(
+            enabled = prefs[booleanPreferencesKey("eq_enabled")] ?: false,
+            preset = preset ?: EqualizerPreset.Flat,
+            custom = custom?.filterNotNull()?.takeIf { it.size == 10 && custom.size == 10 && it.all { db -> db in -12..12 } }
+                ?: EqualizerPreset.Flat.curve,
+        )
+    }
+
+    suspend fun setEqualizer(value: EqualizerSettings) {
+        dataStore.edit {
+            it[booleanPreferencesKey("eq_enabled")] = value.enabled
+            it[stringPreferencesKey("eq_preset")] = value.preset.name
+            it[stringPreferencesKey("eq_custom")] = value.custom.joinToString(",")
+        }
+    }
 
     val sleepTimerMinutes: Flow<Int> = dataStore.data.map {
         it[intPreferencesKey("sleep_timer_minutes")]?.takeIf { minutes -> minutes in 1..1440 } ?: 30
