@@ -33,6 +33,12 @@ Folder browsing does not create offline downloads.
 
 Media3 provides background playback, notification and lock-screen controls, previous/next controls, position restore, and LRC lyrics. HTTP range streaming uses a 512 MiB LRU media cache. Local output and an experimental AirPlay path are available from the player. AirPlay playback has been verified with a macOS receiver; other receiver types remain unverified. See [local audio output](local-audio-output.md) and [AirPlay](airplay.md) for routing details and device limitations.
 
+### Equalizer
+
+Open **Profile → 均衡器** or **Now Playing → More → 均衡器** to audition seven presets or adjust ten bands from 31 Hz to 16 kHz. Selecting a preset enables it. Moving a slider starts from the selected curve and saves your custom settings when released. Choose **自定义** to recall them after auditioning other presets. Switching the equalizer off retains those settings.
+
+Local PCM playback and AirPlay use the same curve. Boosting frequencies reserves headroom and can lower overall volume. An encoded output that cannot be decoded displays a bypass notice. AirPlay changes become audible after the receiver's existing buffer. On a foldable, wider windows show presets and sliders side by side.
+
 ### Sleep timer
 
 The now-playing cover and lyrics menus include **定时关闭**. Its sheet offers an

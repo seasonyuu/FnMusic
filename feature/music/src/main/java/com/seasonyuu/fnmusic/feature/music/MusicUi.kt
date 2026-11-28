@@ -475,6 +475,7 @@ fun MusicShell(
     onCacheSizeChange: (Long) -> Unit,
     onLogout: () -> Unit,
     sleepTimer: com.seasonyuu.fnmusic.core.model.SleepTimerController? = null,
+    equalizer: com.seasonyuu.fnmusic.core.model.EqualizerController? = null,
     onSubmitSearch: () -> Unit = {},
     onRetrySearch: () -> Unit = {},
     onStreamingQualityChange: suspend (com.seasonyuu.fnmusic.core.model.StreamingQualityPreference) -> Unit = {},
@@ -628,6 +629,7 @@ fun MusicShell(
                 }
             }
         }
+        var equalizerSheet by rememberSaveable { mutableStateOf(false) }
         var lyricsSheetVisual by remember { mutableStateOf<Pair<TrackId, LyricsSheetVisual>?>(null) }
         var lyricsPickerTrack by remember { mutableStateOf<Track?>(null) }
         LaunchedEffect(playerState.current?.track?.id, lyricsActions?.accountKey) { lyricsPickerTrack = null }
@@ -642,6 +644,7 @@ fun MusicShell(
             com.seasonyuu.fnmusic.core.designsystem.LocalLiquidMenuSurfaceColor provides navigationSurface,
             LocalAppBarBackdrop provides appBarBackdrop,
             LocalPlayerArtworkBackdrop provides playerArtworkBackdrop,
+            LocalOpenEqualizer provides equalizer?.let { { equalizerSheet = true } },
             LocalSleepTimerController provides sleepTimer,
             com.seasonyuu.fnmusic.core.designsystem.LocalLiquidGlassBlur provides state.liquidGlassBlur,
             com.seasonyuu.fnmusic.core.designsystem.LocalLiquidGlassEnabled provides state.liquidGlassEnabled,
@@ -675,6 +678,7 @@ fun MusicShell(
                 }
             },
         ) {
+            if (equalizerSheet && equalizer != null) EqualizerSheet(equalizer) { equalizerSheet = false }
             val collectionPage = (navigation.current.detail == null && navigation.current.page in setOf(
                 MusicPage.Tracks, MusicPage.Recent, MusicPage.Favorites,
                 MusicPage.Albums, MusicPage.Artists, MusicPage.Playlists,
@@ -964,6 +968,10 @@ fun MusicShell(
                                                         MusicPage.About -> aboutActions?.let { AboutScreen(it, { openPage(MusicPage.OpenSourceLibraries) }, ::popPage, serverVersion, mediasrvVersion) }
                                                         MusicPage.OpenSourceLibraries -> aboutActions?.let { OpenSourceLibrariesScreen(it, { id -> navigation.push(page = MusicPage.OpenSourceDetail, libraryId = id) }, ::popPage) }
                                                         MusicPage.OpenSourceDetail -> aboutActions?.let { OpenSourceDetailScreen(it, entry.libraryId, ::popPage) }
+                                                        MusicPage.Equalizer -> equalizer?.let {
+                                                            EqualizerEditor(it, Modifier.fillMaxSize().windowInsetsPadding(
+                                                                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)), ::popPage)
+                                                        }
                                                         MusicPage.Quality -> QualitySettingsScreen(state.streamingQuality, onStreamingQualityChange, ::popPage)
                                                         MusicPage.LyricsSettings -> lyricsActions?.let { LyricsSettingsScreen(::popPage, { openPage(MusicPage.OnlineLyricsSettings) }) }
                                                         MusicPage.OnlineLyricsSettings -> lyricsActions?.let { OnlineLyricsSettingsScreen(it, ::popPage) }
@@ -1002,6 +1010,7 @@ fun MusicShell(
                                                             onAppearance = { openPage(MusicPage.Appearance) },
                                                             onCache = { openPage(MusicPage.Cache) },
                                                             onLyrics = { openPage(MusicPage.LyricsSettings) },
+                                                            equalizer = equalizer, onEqualizer = { openPage(MusicPage.Equalizer) },
                                                             onQuality = { openPage(MusicPage.Quality) },
                                                             onAbout = { openPage(MusicPage.About) },
                                                             onCarProjection = carProjectionActions?.let { actions -> {

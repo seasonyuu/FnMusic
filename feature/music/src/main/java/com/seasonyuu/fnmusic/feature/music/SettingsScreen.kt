@@ -43,6 +43,8 @@ internal fun SettingsScreen(
     onAppearance: () -> Unit = {},
     onCache: () -> Unit = {},
     onLyrics: () -> Unit = {},
+    equalizer: EqualizerController? = null,
+    onEqualizer: () -> Unit = {},
     onQuality: () -> Unit = {},
     onAbout: () -> Unit = {},
     onCarProjection: (() -> Unit)? = null,
@@ -92,10 +94,12 @@ internal fun SettingsScreen(
             TextButton(colors = readableTextButtonColors(), onClick = onRefreshProfile) { Text("重试") }
         } }
         item {
+            val eq = equalizer?.settings?.collectAsState()?.value
             SettingsNavigationGroup(buildList {
                 onPassword?.let { add(SettingsEntry("修改密码", it)) }
                 add(SettingsEntry("外观", onAppearance))
                 add(SettingsEntry("音质偏好", onQuality))
+                if (eq != null) add(SettingsEntry("均衡器", onEqualizer, if (eq.enabled) eq.preset.label else "关闭"))
                 add(SettingsEntry("自动缓存歌曲", onCache))
                 add(SettingsEntry("歌词", onLyrics))
                 onCarProjection?.let { add(SettingsEntry("投屏到车机", it)) }
