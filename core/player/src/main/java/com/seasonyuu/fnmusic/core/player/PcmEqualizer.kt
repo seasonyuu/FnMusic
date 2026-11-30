@@ -26,7 +26,13 @@ internal class PcmEqualizer(private val rate: Int, private val channels: Int) {
 
     fun sample(input: Short): Short {
         if (bypass) return input
-        val dry = input.toDouble()
+        return process(input.toDouble()).roundToInt().coerceIn(-32768, 32767).toShort()
+    }
+
+    /** Float mixing path keeps headroom until the shared output limiter and quantizer. */
+    fun sample(input: Float): Float = if (bypass) input else process(input.toDouble()).toFloat()
+
+    private fun process(dry: Double): Double {
         val filtered = active?.process(dry, channel) ?: dry
         val mixed = if (remaining == 0) filtered else {
             val old = previous?.process(dry, channel) ?: dry
@@ -36,7 +42,7 @@ internal class PcmEqualizer(private val rate: Int, private val channels: Int) {
             channel = 0
             if (remaining > 0 && --remaining == 0) previous = null
         }
-        return mixed.roundToInt().coerceIn(-32768, 32767).toShort()
+        return mixed
     }
 
     private class Bank(rate: Int, channels: Int, gains: List<Int>) {

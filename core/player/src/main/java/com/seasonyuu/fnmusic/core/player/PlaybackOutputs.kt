@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.Player
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionError
@@ -64,7 +64,7 @@ internal object OutputCommands {
 
 /** Main-thread service state; the renderer sees only the volatile selected connection. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-internal class PlaybackOutputs(private val context: Context, private val player: () -> ExoPlayer,
+internal class PlaybackOutputs(private val context: Context, private val player: () -> Player,
     private val hasNetworkPermission: () -> Boolean = {
         android.os.Build.VERSION.SDK_INT < 37 ||
             context.checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) == android.content.pm.PackageManager.PERMISSION_GRANTED

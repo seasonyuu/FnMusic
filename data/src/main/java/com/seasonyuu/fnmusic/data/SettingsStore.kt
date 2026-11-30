@@ -22,11 +22,43 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
+import com.seasonyuu.fnmusic.core.model.PlaybackTransitionSettings
+import com.seasonyuu.fnmusic.core.model.TransitionMode
 
 class SettingsStore internal constructor(private val dataStore: DataStore<Preferences>) {
     constructor(context: Context) : this(PreferenceDataStoreFactory.create {
         context.applicationContext.preferencesDataStoreFile("settings")
     })
+
+    val playbackTransition: Flow<PlaybackTransitionSettings> = flow {
+        // Atomic and idempotent, including when more than one collector starts together.
+        if (dataStore.data.first()[stringPreferencesKey("transition_mode")] == null) dataStore.edit { prefs ->
+            if (prefs[stringPreferencesKey("transition_mode")] == null) {
+                prefs[stringPreferencesKey("transition_mode")] = if (prefs[booleanPreferencesKey("crossfade_enabled")] == true)
+                    TransitionMode.Crossfade.name else TransitionMode.None.name
+                prefs.remove(booleanPreferencesKey("crossfade_enabled"))
+            }
+        }
+        emitAll(dataStore.data.map { prefs ->
+            PlaybackTransitionSettings(
+                mode = TransitionMode.entries.firstOrNull { it.name == prefs[stringPreferencesKey("transition_mode")] } ?: TransitionMode.None,
+                durationSeconds = prefs[intPreferencesKey("crossfade_seconds")]?.takeIf { it in 1..8 } ?: 3,
+                autoMixCrossfadeFallback = prefs[booleanPreferencesKey("automix_crossfade_fallback")] ?: true,
+            )
+        })
+    }
+    val crossfade get() = playbackTransition
+    suspend fun setPlaybackTransition(value: PlaybackTransitionSettings) {
+        dataStore.edit {
+            it[stringPreferencesKey("transition_mode")] = value.mode.name
+            it[intPreferencesKey("crossfade_seconds")] = value.durationSeconds
+            it[booleanPreferencesKey("automix_crossfade_fallback")] = value.autoMixCrossfadeFallback
+            it.remove(booleanPreferencesKey("crossfade_enabled"))
+        }
+    }
+    suspend fun setCrossfade(value: PlaybackTransitionSettings) = setPlaybackTransition(value)
 
     val equalizer = dataStore.data.map { prefs ->
         val preset = EqualizerPreset.entries.find { it.name == prefs[stringPreferencesKey("eq_preset")] }

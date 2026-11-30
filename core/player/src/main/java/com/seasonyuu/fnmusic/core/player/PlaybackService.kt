@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -52,7 +53,7 @@ class PlaybackService : MediaSessionService() {
                 setSmallIcon(R.drawable.ic_notification_music)
             },
         )
-        lateinit var playbackPlayer: ExoPlayer
+        lateinit var playbackPlayer: Player
         var localRouter: AndroidLocalAudioRouter? = null
         outputs = PlaybackOutputs(this, player = { playbackPlayer }, localRouter = { localRouter })
         val equalizer = PlayerDependencies.equalizer
@@ -69,7 +70,7 @@ class PlaybackService : MediaSessionService() {
                             .getAudioTrack(config, attributes, sessionId).also { localRouter?.attach(it) }
                     }.build().also { localSink = it }, invalidateLocalTrack = { localRouter?.invalidateTrack() }, equalizer = equalizer) { outputs.connection }
         }
-        val player = ExoPlayer.Builder(this, renderers)
+        val legacyPlayer = ExoPlayer.Builder(this, renderers)
             .setMediaSourceFactory(QualityMediaSourceFactory(this))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -77,11 +78,64 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        val player = SessionPlayer(legacyPlayer)
         playbackPlayer = player
+        val crossfade = PlayerDependencies.crossfade
+        player.crossfadeEnabled = { crossfade?.settings?.value?.enabled == true }
+        player.onUnsupportedPlaybackParameters = {
+            crossfade?.publish(com.seasonyuu.fnmusic.core.model.CrossfadeState(
+                unavailableReason = "非默认速度或音调下使用普通播放",
+                reason = com.seasonyuu.fnmusic.core.model.TransitionUnavailableReason.PlaybackParameters))
+        }
+        player.createMixedPlayer = {
+            PcmQueuePlayer(
+                context = this,
+                mediaSources = { owner -> QualityMediaSourceFactory(this, owner) },
+                remote = { outputs.connection != null },
+                createOutput = {
+                    val target = outputs.connection
+                    AirPlayAudioSink(
+                        DefaultAudioSink.Builder(this)
+                            .setEnableFloatOutput(false)
+                            .setAudioTrackProvider { config, attributes, sessionId ->
+                                PlayerDependencies.audioTrackProvider.getAudioTrack(config, attributes, sessionId)
+                                    .also { localRouter?.attach(it) }
+                            }.build(),
+                        invalidateLocalTrack = { localRouter?.invalidateTrack() },
+                        // Mixed PCM has already passed through the shared EQ and limiter.
+                        equalizer = null,
+                    ) { target }
+                },
+                settings = { crossfade?.settings?.value ?: com.seasonyuu.fnmusic.core.model.CrossfadeSettings() },
+                equalizer = { equalizer?.settings?.value ?: defaultEq },
+                publishTransition = { crossfade?.publish(it) },
+                fallback = { reason ->
+                    player.fallbackToLegacy()
+                    crossfade?.publish(com.seasonyuu.fnmusic.core.model.CrossfadeState(unavailableReason = reason))
+                },
+            )
+        }
+        crossfade?.let { controller ->
+            scope.launch {
+                controller.ready.first { it }
+                controller.settings.map { it.enabled }.distinctUntilChanged().collect { enabled ->
+                    if (enabled) {
+                        equalizer?.encoded?.value = false
+                        player.enableMixedPlayback()
+                    }
+                }
+            }
+        }
+        scope.launch {
+            PlayerDependencies.playbackContext.drop(1).collect {
+                player.pause()
+                player.clearMediaItems()
+            }
+        }
         equalizer?.let { controller ->
             scope.launch {
-                val rendererDispatcher = Handler(player.playbackLooper).asCoroutineDispatcher()
-                player.observeEqualizerOutput(controller, isLocal = { outputs.connection == null }) { format ->
+                val rendererDispatcher = Handler(legacyPlayer.playbackLooper).asCoroutineDispatcher()
+                legacyPlayer.observeEqualizerOutput(controller, isLocal = { !player.usesMixedOutput && outputs.connection == null }) { format ->
                     withContext(rendererDispatcher) { localSink.supportsFormat(format) }
                 }
             }
@@ -93,15 +147,17 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             while (true) {
                 delay(10_000)
-                try { if (player.currentMediaItem?.localConfiguration?.uri?.scheme in listOf("http", "https"))
-                    PlayerDependencies.maintainTranscode(player.currentMediaItem?.mediaId, player.currentPosition / 1000) }
+                try {
+                    if (player.usesMixedOutput) PlayerDependencies.maintainTranscodeLeases(player.activeTranscodes())
+                    else PlayerDependencies.maintainTranscode(player.currentMediaItem?.mediaId, player.currentPosition / 1000)
+                }
                 catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { /* Retry heartbeats on the next interval. */ }
             }
         }
         player.addListener(object : Player.Listener {
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady && outputs.connection != null) {
+                if (!playWhenReady && outputs.connection != null && !player.usesMixedOutput) {
                     // Re-decode from the estimated audible position after clearing remote PCM.
                     val position = player.currentPosition
                     player.stop(); player.seekTo(position); player.prepare()
@@ -126,7 +182,8 @@ class PlaybackService : MediaSessionService() {
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 progressReportJob?.cancel()
-                if (mediaItem?.mediaId != reportedMediaId) reportedMediaId = null
+                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED || mediaItem?.mediaId != reportedMediaId) reportedMediaId = null
+                if (player.isPlaying) onIsPlayingChanged(true)
             }
         })
         val artworkLoader = CacheBitmapLoader(DataSourceBitmapLoader(
