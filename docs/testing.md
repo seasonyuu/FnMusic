@@ -48,6 +48,11 @@ module that contains them.
 
 For feature-specific verification:
 
+- [AutoMix](automix.md#verification-and-remaining-acceptance): real FP32 models,
+  isolated inference, time stretching, finite Media3 windows, audible handoff,
+  model controls and DSP budget. Real-model tests require explicit fixture setup;
+  ordinary passing unit tests do not imply model or physical-device validation.
+
 - [Local audio output](local-audio-output.md): routing tests and physical-output acceptance.
 - [Car projection](car-projection.md): Shizuku authorization and external-display acceptance.
 - [Liquid menu](liquid-menu.md#repeatable-verification): rendering and interaction matrix.
@@ -125,3 +130,41 @@ entry uses the same saved duration as the app, so restore the previous duration 
 leave the timer off after acceptance. Do not run device test tasks with unknown cleanup
 behavior on a daily-use emulator. `SleepTimerSheetTest` can be compiled using
 `:feature:music:assembleDebugAndroidTest` without installing or running its test APK.
+
+## Crossfade offline acceptance
+
+Use a dedicated test emulator and verify its AVD name before installing in place.
+The tests generate WAV files and use loopback HTTP and in-memory receiver fixtures;
+they do not require a NAS or real receiver. App service tests replace their test
+queue and temporarily change crossfade settings, restoring settings on exit.
+
+```sh
+./gradlew testDebugUnitTest :core:model:test :app:assembleDebug \
+  :app:assembleDebugAndroidTest :core:player:assembleDebugAndroidTest
+adb -s "$TEST_EMULATOR_SERIAL" emu avd name
+adb -s "$TEST_EMULATOR_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$TEST_EMULATOR_SERIAL" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s "$TEST_EMULATOR_SERIAL" install -r core/player/build/outputs/apk/androidTest/debug/player-debug-androidTest.apk
+adb -s "$TEST_EMULATOR_SERIAL" shell am instrument -w -r \
+  -e class com.seasonyuu.fnmusic.core.player.PcmDecodePipelineTest,com.seasonyuu.fnmusic.core.player.PcmOutputPipelineTest,com.seasonyuu.fnmusic.core.player.CrossfadePlaybackTest \
+  com.seasonyuu.fnmusic.core.player.test/androidx.test.runner.AndroidJUnitRunner
+adb -s "$TEST_EMULATOR_SERIAL" shell am instrument -w -r \
+  -e class com.seasonyuu.fnmusic.CrossfadeServiceTest,com.seasonyuu.fnmusic.PlaybackQueueInteractionTest,com.seasonyuu.fnmusic.PlaybackMetadataRefreshTest \
+  com.seasonyuu.fnmusic.debug.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+The output tests also simulate a device that starts only after 400 ms of PCM and
+reports its buffer size only after the first write. The late-enable test switches
+from ordinary playback with six seconds remaining, uses a real AudioTrack with a
+500 ms start threshold, and checks three consecutive tracks for monotonic position,
+single handoffs, advancing hardware playback head, and nonzero PCM after each handoff.
+This catches startup starvation that the earlier short-buffer emulator tests missed.
+The same suite covers a successor arriving after EOS while the previous tail drains,
+exact replay of unheard remote PCM, transient focus recovery, seek while suppressed,
+and cancellation of automatic resume by a user pause or permanent focus loss.
+
+`PcmPrimitivesTest` and `PcmMixerTest` cover the resampler, bounded buffers, gain
+curve, peak protection, short tracks, cancellation and audible timeline mapping.
+`MusicTranscodingTest` covers independent leases, shared references, account reset
+and rejected parallel preparation. `CrossfadeSettingsTest` verifies persistence.
+Physical device and human-listening checks remain separate: [acceptance matrix](crossfade.md#自动验证与实机验收).

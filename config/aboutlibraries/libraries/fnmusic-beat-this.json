@@ -1,0 +1,15 @@
+{
+  "uniqueId": "fnmusic-beat-this",
+  "name": "Beat This! model",
+  "artifactVersion": "1.1.0 / AutoMix v2 FP32",
+  "developers": [
+    {
+      "name": "Institute of Computational Perception, JKU Linz"
+    }
+  ],
+  "website": "https://github.com/CPJKU/beat_this",
+  "licenses": [
+    "fnmusic-beat-this"
+  ],
+  "description": "Optional model, downloaded only at the user’s request; weights are not bundled in the APK."
+}

@@ -23,6 +23,7 @@ include(
     ":core:designsystem",
     ":core:player",
     ":core:airplay",
+    ":core:automix",
     ":data",
     ":feature:session",
     ":feature:music",

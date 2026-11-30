@@ -44,7 +44,12 @@ class AppGraph(context: Context) {
     )
     val player = Media3PlayerController(context)
     private val playbackScope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    val autoMixComponents = com.seasonyuu.fnmusic.core.automix.AutoMixComponentManager(context, playbackScope)
+    val autoMixAnalyzer = com.seasonyuu.fnmusic.core.automix.AutoMixAnalyzer(context, autoMixComponents)
     val equalizer = PlaybackEqualizer(playbackScope, read = { settings.equalizer.first() }, write = settings::setEqualizer)
+    val crossfade = com.seasonyuu.fnmusic.core.player.PlaybackCrossfade(
+        playbackScope, read = { settings.crossfade.first() }, write = settings::setCrossfade,
+    )
     val sleepTimer = com.seasonyuu.fnmusic.core.player.DefaultSleepTimerController(
         scope = playbackScope,
         now = android.os.SystemClock::elapsedRealtime,

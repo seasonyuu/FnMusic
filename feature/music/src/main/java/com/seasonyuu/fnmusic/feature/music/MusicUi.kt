@@ -379,6 +379,7 @@ data class MusicUiState(
     val user: MusicUser? = null,
     val themeColor: com.seasonyuu.fnmusic.core.model.ThemeColorPreference = com.seasonyuu.fnmusic.core.model.ThemeColorPreference.Default,
     val appearance: AppearancePreference = AppearancePreference.Dark,
+    val miniPlayerProgressEnabled: Boolean = false,
     val profileError: String? = null,
     val lyrics: List<LyricLine> = emptyList(),
     val lyricsState: com.seasonyuu.fnmusic.core.model.LyricsState = com.seasonyuu.fnmusic.core.model.LyricsState(),
@@ -476,6 +477,8 @@ fun MusicShell(
     onLogout: () -> Unit,
     sleepTimer: com.seasonyuu.fnmusic.core.model.SleepTimerController? = null,
     equalizer: com.seasonyuu.fnmusic.core.model.EqualizerController? = null,
+    crossfade: com.seasonyuu.fnmusic.core.model.CrossfadeController? = null,
+    autoMixComponents: com.seasonyuu.fnmusic.core.model.AutoMixComponentController? = null,
     onSubmitSearch: () -> Unit = {},
     onRetrySearch: () -> Unit = {},
     onStreamingQualityChange: suspend (com.seasonyuu.fnmusic.core.model.StreamingQualityPreference) -> Unit = {},
@@ -492,6 +495,7 @@ fun MusicShell(
     playlistEditing: com.seasonyuu.fnmusic.core.model.PlaylistEditActions? = null,
     onThemeColorChange: suspend (com.seasonyuu.fnmusic.core.model.ThemeColorPreference) -> Unit = {},
     onAppearanceChange: suspend (AppearancePreference) -> Unit = {},
+    onMiniPlayerProgressChange: suspend (Boolean) -> Unit = {},
     onRefreshProfile: () -> Unit = {},
     onChangePassword: (suspend (String) -> Unit)? = null,
     onLiquidGlassEnabledChange: (Boolean) -> Unit = {},
@@ -646,6 +650,9 @@ fun MusicShell(
             LocalPlayerArtworkBackdrop provides playerArtworkBackdrop,
             LocalOpenEqualizer provides equalizer?.let { { equalizerSheet = true } },
             LocalSleepTimerController provides sleepTimer,
+            LocalCrossfadeController provides crossfade,
+            LocalAutoMixComponents provides autoMixComponents,
+            LocalMiniPlayerProgressEnabled provides state.miniPlayerProgressEnabled,
             com.seasonyuu.fnmusic.core.designsystem.LocalLiquidGlassBlur provides state.liquidGlassBlur,
             com.seasonyuu.fnmusic.core.designsystem.LocalLiquidGlassEnabled provides state.liquidGlassEnabled,
             LocalContentColor provides FnTextPrimary,
@@ -972,12 +979,19 @@ fun MusicShell(
                                                             EqualizerEditor(it, Modifier.fillMaxSize().windowInsetsPadding(
                                                                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)), ::popPage)
                                                         }
+                                                        MusicPage.PlaybackSettings -> PlaybackSettingsScreen(
+                                                            equalizer = equalizer, crossfade = crossfade,
+                                                            onQuality = { openPage(MusicPage.Quality) },
+                                                            onEqualizer = { openPage(MusicPage.Equalizer) },
+                                                            onBack = ::popPage,
+                                                        )
                                                         MusicPage.Quality -> QualitySettingsScreen(state.streamingQuality, onStreamingQualityChange, ::popPage)
                                                         MusicPage.LyricsSettings -> lyricsActions?.let { LyricsSettingsScreen(::popPage, { openPage(MusicPage.OnlineLyricsSettings) }) }
                                                         MusicPage.OnlineLyricsSettings -> lyricsActions?.let { OnlineLyricsSettingsScreen(it, ::popPage) }
                                                         MusicPage.Cache -> CacheSettingsScreen(state.cachePreference, state.cacheUsage, onCachePreferenceChange, onClearCache, ::popPage)
                                                         MusicPage.Appearance -> AppearanceSettingsScreen(state,
-                                                            onAppearanceChange, onThemeColorChange, { openPage(MusicPage.LiquidGlass) }, ::popPage)
+                                                            onAppearanceChange, onThemeColorChange, { openPage(MusicPage.LiquidGlass) }, ::popPage,
+                                                            onMiniPlayerProgressChange = onMiniPlayerProgressChange)
                                                         MusicPage.ThemeColor -> { LaunchedEffect(entry.id) { popPage() } }
                                                         MusicPage.DisplayMode -> { LaunchedEffect(entry.id) { popPage() } }
                                                         MusicPage.Password -> PasswordSettingsScreen(state.user?.name.orEmpty(), onChangePassword, ::popPage)
@@ -1010,8 +1024,7 @@ fun MusicShell(
                                                             onAppearance = { openPage(MusicPage.Appearance) },
                                                             onCache = { openPage(MusicPage.Cache) },
                                                             onLyrics = { openPage(MusicPage.LyricsSettings) },
-                                                            equalizer = equalizer, onEqualizer = { openPage(MusicPage.Equalizer) },
-                                                            onQuality = { openPage(MusicPage.Quality) },
+                                                            onPlayback = { openPage(MusicPage.PlaybackSettings) },
                                                             onAbout = { openPage(MusicPage.About) },
                                                             onCarProjection = carProjectionActions?.let { actions -> {
                                                                 actions.refresh()
@@ -5487,6 +5500,7 @@ internal fun PlaybackProgress(
             valueRange = 0f..duration.toFloat(),
             enabled = enabled,
             modifier = modifier.fillMaxWidth().height(32.dp).semantics { contentDescription = "播放进度" },
+            transitionGlow = transitionGlow(),
             interactionSource = interactionSource,
             expansion = expansion,
             motion = motion,
@@ -5494,7 +5508,7 @@ internal fun PlaybackProgress(
     }
     Box(Modifier.fillMaxWidth()) {
         Text(
-            playbackQualityLabel(state.playbackAudioSpec ?: state.current?.track?.audioSpec),
+            crossfadeLabel() ?: playbackQualityLabel(state.playbackAudioSpec ?: state.current?.track?.audioSpec),
             modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 52.dp).testTag("player-quality"),
             color = FnTextSecondary, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
         )

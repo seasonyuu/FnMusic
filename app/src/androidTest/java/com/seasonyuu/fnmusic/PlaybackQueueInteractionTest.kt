@@ -27,8 +27,11 @@ import java.nio.ByteOrder
 
 @RunWith(AndroidJUnit4::class)
 class PlaybackQueueInteractionTest {
-    /** Exercises the real MediaController -> MediaSession -> ExoPlayer shuffle order. */
-    @Test fun shuffledQueueEditsMatchActualNextTrackAndPreserveDuplicateEntries() = runBlocking {
+    @Test fun shuffledQueueEditsMatchActualNextTrackAndPreserveDuplicateEntries() = verifyQueue(false)
+    @Test fun mixedQueueEditsPreserveShuffleHistoryAndDuplicateEntries() = verifyQueue(true)
+
+    /** Exercises both backends through the production MediaController and MediaSession. */
+    private fun verifyQueue(crossfadeEnabled: Boolean) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val samples = ByteArray(8000 * 2 * 10)
         val wav = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
@@ -51,6 +54,10 @@ class PlaybackQueueInteractionTest {
         }
         server.start()
         (context as FnMusicApplication).graph.network.activateBaseUrl(server.url("/"), allowPrivateLanHttp = true)
+        val crossfade = context.graph.crossfade
+        withTimeout(5000) { crossfade.ready.first { it } }
+        val previousCrossfade = crossfade.settings.value
+        crossfade.update(com.seasonyuu.fnmusic.core.model.CrossfadeSettings(crossfadeEnabled, 2))
         val controller = withContext(Dispatchers.Main) { Media3PlayerController(context) }
         var step = 0
         suspend fun awaitState(predicate: (PlayerState) -> Boolean): PlayerState {
@@ -73,6 +80,10 @@ class PlaybackQueueInteractionTest {
             val entries = listOf(duplicate, duplicate) + (2..7).map { song("song-$it") }
             withContext(Dispatchers.Main) { controller.restore(entries, 7, 1234, true, RepeatMode.All) }
             var state = awaitState { it.durationMs > 0 && it.shuffleEnabled && it.playbackOrder.size == 8 }
+            // Switching backend resolves the timeline asynchronously; wait past the controller's
+            // 500 ms refresh before asserting the server's finalized random successor order.
+            kotlinx.coroutines.delay(600)
+            state = controller.state.value
             assertEquals(8, state.queue.map { it.queueEntryId }.distinct().size)
             assertEquals(7, state.upcomingQueueIndices.size)
             assertFalse(state.isPlaying)
@@ -141,6 +152,7 @@ class PlaybackQueueInteractionTest {
             assertNull(state.error)
         } finally {
             withContext(Dispatchers.Main) { controller.clear() }
+            crossfade.update(previousCrossfade)
             server.shutdown()
         }
     }

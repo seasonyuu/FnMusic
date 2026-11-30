@@ -33,6 +33,11 @@ Filled accent buttons use a light foreground in dark mode (`onPrimary`,
 `onSecondary`, and `onTertiary`). Light mode retains the accent contrast calculation;
 text-only buttons continue using the readable surface foreground.
 
+Appearance also contains the mini-player progress switch, disabled by default.
+Its local preference persists across restarts and account changes, and controls
+the bottom progress line (including transition glow) in compact and wide mini
+players. It does not affect progress controls in the full player.
+
 Source SHA-256 checksums:
 
 - Catalog JS: `a9948819a1e0868c3cb0c3d05a94255dfe608eb6dd8837cb72d327e091c7e5a4`

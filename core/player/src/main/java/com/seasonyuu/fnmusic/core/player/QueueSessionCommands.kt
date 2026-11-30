@@ -5,8 +5,6 @@ import android.os.Handler
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
@@ -41,9 +39,9 @@ internal object QueueSessionCommands {
     const val CURRENT = "current"
 }
 
-/** MediaController cannot set ExoPlayer's shuffle order; edit it on the session thread. */
+/** MediaController cannot set the shuffle order; edit the logical queue on its session thread. */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class QueueSessionCallback(private val player: ExoPlayer, private val packageName: String,
+internal class QueueSessionCallback(private val player: Player, private val packageName: String,
     private val outputs: PlaybackOutputs? = null) : MediaSession.Callback {
     override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
         val result = super.onConnect(session, controller)
@@ -133,7 +131,7 @@ internal class QueueSessionCallback(private val player: ExoPlayer, private val p
             QueueSessionCommands.APPEND -> placeInPlaybackOrder(order, entries, after = null)
             else -> return SessionError.ERROR_BAD_VALUE
         }
-        player.setShuffleOrder(DefaultShuffleOrder(updated.toIntArray(), System.nanoTime()))
+        player.setPlaybackOrder(updated.toIntArray())
         if (operation == QueueSessionCommands.REPLAY) {
             player.seekTo(entries.single(), 0L)
             player.play()

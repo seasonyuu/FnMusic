@@ -43,9 +43,7 @@ internal fun SettingsScreen(
     onAppearance: () -> Unit = {},
     onCache: () -> Unit = {},
     onLyrics: () -> Unit = {},
-    equalizer: EqualizerController? = null,
-    onEqualizer: () -> Unit = {},
-    onQuality: () -> Unit = {},
+    onPlayback: () -> Unit = {},
     onAbout: () -> Unit = {},
     onCarProjection: (() -> Unit)? = null,
     onAdminLibraries: (() -> Unit)? = null,
@@ -94,12 +92,10 @@ internal fun SettingsScreen(
             TextButton(colors = readableTextButtonColors(), onClick = onRefreshProfile) { Text("重试") }
         } }
         item {
-            val eq = equalizer?.settings?.collectAsState()?.value
             SettingsNavigationGroup(buildList {
                 onPassword?.let { add(SettingsEntry("修改密码", it)) }
                 add(SettingsEntry("外观", onAppearance))
-                add(SettingsEntry("音质偏好", onQuality))
-                if (eq != null) add(SettingsEntry("均衡器", onEqualizer, if (eq.enabled) eq.preset.label else "关闭"))
+                add(SettingsEntry("播放设置", onPlayback))
                 add(SettingsEntry("自动缓存歌曲", onCache))
                 add(SettingsEntry("歌词", onLyrics))
                 onCarProjection?.let { add(SettingsEntry("投屏到车机", it)) }
@@ -120,6 +116,36 @@ internal fun SettingsScreen(
         item {
             SettingsNavigationGroup(listOf(SettingsEntry("退出音乐登录", onLogout)))
         }
+        }
+    }
+}
+
+@Composable
+internal fun PlaybackSettingsScreen(
+    equalizer: EqualizerController?,
+    crossfade: CrossfadeController?,
+    onQuality: () -> Unit,
+    onEqualizer: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val eq = equalizer?.settings?.collectAsState()?.value
+    Column(
+        Modifier.fillMaxSize().testTag("playback-settings-page")
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+    ) {
+        Box(Modifier.padding(horizontal = 20.dp)) { PageTitle("播放设置", onBack) }
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = edgeToEdgeContentPadding(horizontal = 20.dp, top = 20.dp, bottom = 20.dp, includeTopInset = false),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            item {
+                SettingsNavigationGroup(buildList {
+                    add(SettingsEntry("音质偏好", onQuality))
+                    if (eq != null) add(SettingsEntry("均衡器", onEqualizer, if (eq.enabled) eq.preset.label else "关闭"))
+                })
+            }
+            crossfade?.let { controller -> item { CrossfadeSettingsCard(controller) } }
         }
     }
 }
@@ -284,7 +310,7 @@ private fun PreviewBand(
 }
 
 @Composable
-private fun settingsCardColors() = CardDefaults.cardColors(containerColor = FnCard, contentColor = FnTextPrimary)
+internal fun settingsCardColors() = CardDefaults.cardColors(containerColor = FnCard, contentColor = FnTextPrimary)
 
 @Composable
 internal fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {

@@ -37,6 +37,7 @@ Compose navigation or backdrop layers. The main boundaries are:
 | `:core:model` | Domain models |
 | `:core:network` | fnOS Music API client, FN Connect discovery, relay activation, `authx` signing, and session maintenance |
 | `:core:player` | Media3 playback service and media session |
+| `:core:automix` | Isolated CPU FP32 inference, model installation, transition planning and native time stretch |
 | `:core:designsystem` | Themes, liquid-glass components, and responsive navigation |
 | `:data` | Repositories, Room / DataStore, LRC parsing, and optimistic favorites |
 | `:feature:session` | Connection and sign-in UI |
@@ -80,3 +81,16 @@ The [README icon](assets/fnmusic-icon.svg) is a vector adaptation of the origina
 The [README screenshots](assets/screenshots/) were captured from a development emulator. They contain music-library artwork returned by a NAS; the APK does not bundle those covers. Artwork and trademarks remain the property of their respective owners. Before distributing the app publicly, re-check the licensing of fnOS branding, logo, fonts, icons, and decoration assets.
 
 FnMusic-authored code and original documentation are licensed under [Apache License 2.0](../LICENSE), with the covered material and exceptions explained in the [license scope](../LICENSE-SCOPE.md). Third-party components retain their own licenses. The project is not affiliated with or endorsed by fnOS.
+
+## Playback transitions
+
+[Crossfade architecture and acceptance](crossfade.md) describes the optional dual-decoder,
+single-output PCM engine. The MediaSession binds to `SessionPlayer`; `PcmQueuePlayer`
+owns the mixed backend's queue and audible clock. Decode slots reuse the existing
+Media3 source/cache factories and hold independent HLS transcode leases. DSP runs
+once after mixing. Disabling the feature preserves the existing backend for new queues.
+
+[AutoMix](automix.md) extends that same output with finite source extraction,
+isolated ONNX inference, bounded disk stems and source-rate timeline mapping.
+The application graph is lazy and is not initialized in the `:automix` process.
+Model downloads are explicit; none are fetched during a build or settings query.

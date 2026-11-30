@@ -18,14 +18,18 @@ import com.seasonyuu.fnmusic.core.network.sha256
 
 @HiltAndroidApp
 class FnMusicApplication : Application(), SingletonImageLoader.Factory {
-    @Inject lateinit var graph: AppGraph
+    @Inject lateinit var graphProvider: dagger.Lazy<AppGraph>
+    val graph: AppGraph get() = graphProvider.get()
 
     private val settingsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        if (com.seasonyuu.fnmusic.core.automix.ApplicationProcess.isAutoMixProcess()) return
         PlayerDependencies.useEqualizer(graph.equalizer)
+        PlayerDependencies.useCrossfade(graph.crossfade)
+        PlayerDependencies.useAutoMix(graph.autoMixAnalyzer)
         PlayerDependencies.initialize(
             context = this,
             httpClient = graph.network.httpClient,
@@ -35,6 +39,18 @@ class FnMusicApplication : Application(), SingletonImageLoader.Factory {
         val transcoding = com.seasonyuu.fnmusic.core.network.MusicTranscoding(graph.network)
         PlayerDependencies.prepareTranscode = transcoding::prepare
         PlayerDependencies.maintainTranscode = transcoding::maintain
+        PlayerDependencies.prepareTranscodeLease = { owner, guid -> transcoding.acquire(owner, guid) }
+        PlayerDependencies.prepareAnalysisLease = { owner, guid -> transcoding.acquire(owner, guid,
+            com.seasonyuu.fnmusic.core.network.MusicTranscoding.Purpose.Analysis) }
+        PlayerDependencies.maintainAnalysisLease = transcoding::maintainAnalysis
+        PlayerDependencies.maintainTranscodeLeases = transcoding::maintainLeases
+        PlayerDependencies.releaseTranscodeLease = { owner ->
+            settingsScope.launch {
+                try { transcoding.release(owner) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { /* The next maintenance pass retries failed quits. */ }
+            }
+        }
         settingsScope.launch {
             graph.settings.streamingQuality.collect { preference ->
                 PlayerDependencies.quality = {
@@ -49,10 +65,17 @@ class FnMusicApplication : Application(), SingletonImageLoader.Factory {
             graph.settings.playbackCache.collect { PlayerDependencies.configureCache(it.enabled, it.bytes, it.tracks) }
         }
         settingsScope.launch {
+            var transcodeAccount: String? = null
             graph.session.state.collect { state ->
-                if (state is SessionState.Unresolved) transcoding.reset()
+                if (state is SessionState.Unresolved) {
+                    PlayerDependencies.invalidatePlaybackContext()
+                    transcoding.reset()
+                    transcodeAccount = null
+                }
                 if (state is SessionState.Ready) {
-                    PlayerDependencies.setAccount((state.profile.endpoint.toString() + "|" + state.profile.username).sha256())
+                    val account = (state.profile.endpoint.toString() + "|" + state.profile.username).sha256()
+                    if (transcodeAccount != account) { transcoding.reset(); transcodeAccount = account }
+                    PlayerDependencies.setAccount(account)
                 }
             }
         }

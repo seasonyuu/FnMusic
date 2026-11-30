@@ -13,6 +13,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:automix"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)

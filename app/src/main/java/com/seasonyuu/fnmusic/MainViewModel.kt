@@ -67,6 +67,8 @@ class MainViewModel @Inject constructor(private val graph: AppGraph, private val
     val outputController: com.seasonyuu.fnmusic.core.model.PlaybackOutputController = graph.player
     val player: StateFlow<PlayerState> = graph.player.state
     val equalizer = graph.equalizer
+    val crossfade = graph.crossfade
+    val autoMixComponents = graph.autoMixComponents
     val sleepTimer: SleepTimerController = graph.sleepTimer
     private val mutableMusic = kotlinx.coroutines.flow.MutableStateFlow(MusicUiState())
     val music: StateFlow<MusicUiState> = mutableMusic
@@ -206,6 +208,7 @@ class MainViewModel @Inject constructor(private val graph: AppGraph, private val
         mutableMusic.value = MusicUiState(
             streamingQuality = previous.streamingQuality,
             appearance = previous.appearance,
+            miniPlayerProgressEnabled = previous.miniPlayerProgressEnabled,
             themeColor = previous.themeColor,
             cachePreference = previous.cachePreference,
             cacheUsage = previous.cacheUsage,
@@ -294,6 +297,9 @@ class MainViewModel @Inject constructor(private val graph: AppGraph, private val
         viewModelScope.launch { graph.settings.streamingQuality.collect { value -> mutableMusic.value = mutableMusic.value.copy(streamingQuality = value) } }
         viewModelScope.launch { graph.settings.themeColor.collect { value -> mutableMusic.value = mutableMusic.value.copy(themeColor = value) } }
         viewModelScope.launch { graph.settings.appearance.collect { value -> mutableMusic.value = mutableMusic.value.copy(appearance = value) } }
+        viewModelScope.launch { graph.settings.miniPlayerProgressEnabled.collect { value ->
+            mutableMusic.value = mutableMusic.value.copy(miniPlayerProgressEnabled = value)
+        } }
         viewModelScope.launch { PlayerDependencies.usage.collect { usage -> mutableMusic.value = mutableMusic.value.copy(cacheUsage = usage) } }
         viewModelScope.launch { graph.session.reconnect() }
         viewModelScope.launch {
@@ -784,6 +790,7 @@ class MainViewModel @Inject constructor(private val graph: AppGraph, private val
     }
 
     suspend fun setAppearance(value: com.seasonyuu.fnmusic.core.model.AppearancePreference) = graph.settings.setAppearance(value)
+    suspend fun setMiniPlayerProgressEnabled(enabled: Boolean) = graph.settings.setMiniPlayerProgressEnabled(enabled)
 
     fun setCacheSize(bytes: Long) {
         viewModelScope.launch { graph.settings.setCacheBytes(bytes) }
