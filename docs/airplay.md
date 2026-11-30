@@ -277,3 +277,14 @@ Now Playing panel. Confirm title/artist/artwork, play/pause indication, and
 Mac-initiated pause/resume/next/previous. The existing Android notification
 checklist is not a substitute for this receiver-side checklist. HTTP 200 alone
 also does not prove visible rendering or audible control behavior.
+
+## Optional crossfade engine
+
+With crossfade enabled, the MediaSession uses a logical queue with two private
+Media3 decode slots and a single mixed 44.1 kHz stereo output. The existing
+AirPlay transport receives only the final PCM; EQ runs once before quantization.
+Pause retains unheard mixed PCM for replay after the existing FLUSH acknowledgement.
+Audible-position mapping delays the logical track change until the overlap ends.
+The legacy playback and receiver acceptance above predates this engine and does
+not establish crossfade listening acceptance. See [crossfade](crossfade.md) for
+fixture coverage and the outstanding NAS/Bluetooth/real-receiver matrix.
