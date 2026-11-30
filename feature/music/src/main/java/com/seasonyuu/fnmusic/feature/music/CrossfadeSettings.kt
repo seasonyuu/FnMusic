@@ -15,6 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.seasonyuu.fnmusic.core.model.*
 import com.seasonyuu.fnmusic.core.designsystem.LiquidToggle
@@ -61,6 +67,19 @@ internal fun CrossfadeSettingsCard(controller: CrossfadeController) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("在本机分析节拍和人声，自动选择衔接点。需手动下载约 175 MB 模型；准备时会额外读取音频、使用内存与电量。资源不足时自动回退。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    buildAnnotatedString {
+                        append("感谢 ")
+                        withLink(LinkAnnotation.Url(
+                            "https://github.com/SPlayer-Dev/SPlayer-Next",
+                            TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary,
+                                textDecoration = TextDecoration.Underline)),
+                        )) { append("SPlayer-Next") }
+                        append(" 提供 AutoMix 的思路与灵感。")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 LocalAutoMixComponents.current?.let { AutoMixModelControls(it) }
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("无法混音时交叉过渡", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
