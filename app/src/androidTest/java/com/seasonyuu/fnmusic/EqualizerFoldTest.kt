@@ -247,6 +247,7 @@ class EqualizerFoldTest {
             }
             if (!present(myTab) && present(hasTestTag("dynamic-primary-tab"))) click(hasTestTag("dynamic-primary-tab"))
             click(myTab)
+            click(hasText("播放设置") and hasClickAction())
             click(hasText("均衡器") and hasClickAction())
             checkEditor()
             capture("settings-" + if (initialLargeFont) "inside-large" else if (startOpen) "inside" else "outside")
