@@ -152,7 +152,8 @@ internal fun WideMiniPlayer(
                 onOpen = onOpen,
                 leadingControls = leading,
                 trailingControls = trailing,
-                modifier = Modifier.testTag("wide-mini-player"),
+                modifier = Modifier.testTag("wide-mini-player").miniTransitionProgress(state),
+                playbackStatus = crossfadeLabel(),
                 playerMorphProgress = playerMorphProgress,
                 onPlayerBoundsChanged = onPlayerBoundsChanged,
                 onCoverBoundsChanged = onCoverBoundsChanged

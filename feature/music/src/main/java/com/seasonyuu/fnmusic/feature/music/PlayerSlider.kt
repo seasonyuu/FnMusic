@@ -189,7 +189,9 @@ internal fun PlayerSlider(
     expansion: Float = playerSliderExpansion(interactionSource, enabled),
     motion: PlayerSliderMotion = rememberPlayerSliderMotion(),
     elastic: Boolean = false,
+    transitionGlow: Float = 0f,
 ) {
+    val glowColor = com.seasonyuu.fnmusic.core.designsystem.FnAccent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val currentExpansion by rememberUpdatedState(expansion)
     val currentSteps by rememberUpdatedState(steps)
@@ -336,6 +338,7 @@ internal fun PlayerSlider(
                             ink.copy(alpha = (0.55f + 0.45f * expansion) * alpha),
                             topLeft = Offset(left, top), size = trackSize, cornerRadius = radius,
                         )
+                        drawTransitionGlow(glowColor, left, top, width, height, transitionGlow * alpha)
                     }
                 }
             }

@@ -258,6 +258,7 @@ fun MiniPlayer(
     onPlayerBoundsChanged: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     onCoverBoundsChanged: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     surfaceColor: Color = FnNavigationSurface,
+    playbackStatus: String? = null,
 ) {
     val current = state.current ?: return
     val backdrop = LocalFnBackdrop.current
@@ -334,7 +335,7 @@ fun MiniPlayer(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        state.outputDeviceName?.let { "AirPlay · $it" } ?: current.track.artists.joinToString(" / ") { it.name },
+                        playbackStatus ?: state.outputDeviceName?.let { "AirPlay · $it" } ?: current.track.artists.joinToString(" / ") { it.name },
                         style = MaterialTheme.typography.bodySmall,
                         color = FnTextSecondary,
                         maxLines = 1,

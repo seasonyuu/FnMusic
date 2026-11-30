@@ -136,6 +136,11 @@ class SettingsStore internal constructor(private val dataStore: DataStore<Prefer
     }
     suspend fun setAppearance(value: AppearancePreference) { dataStore.edit { it[APPEARANCE] = value.name } }
 
+    val miniPlayerProgressEnabled: Flow<Boolean> = dataStore.data.map { it[MINI_PLAYER_PROGRESS_ENABLED] ?: false }
+    suspend fun setMiniPlayerProgressEnabled(enabled: Boolean) {
+        dataStore.edit { it[MINI_PLAYER_PROGRESS_ENABLED] = enabled }
+    }
+
     val liquidGlass: Flow<LiquidGlassPreference> = dataStore.data.map { values ->
         LiquidGlassPreference(
             multiplier = values[LIQUID_GLASS_BLUR] ?: LiquidGlassBlur.Default,
@@ -199,6 +204,7 @@ class SettingsStore internal constructor(private val dataStore: DataStore<Prefer
         private val QUALITY_WIFI = stringPreferencesKey("streaming_quality_wifi")
         private val QUALITY_MOBILE = stringPreferencesKey("streaming_quality_mobile")
         private val APPEARANCE = stringPreferencesKey("appearance")
+        private val MINI_PLAYER_PROGRESS_ENABLED = booleanPreferencesKey("mini_player_progress_enabled")
         private val LIQUID_GLASS_ENABLED = booleanPreferencesKey("liquid_glass_enabled")
         private val LIQUID_GLASS_BLUR = floatPreferencesKey("liquid_glass_blur")
         private val CACHE_BYTES = longPreferencesKey("media_cache_bytes")

@@ -243,6 +243,7 @@ internal fun LiquidMiniPlayer(
                     onClick = onOpenPlayer,
                 )
                 .then(interaction.modifier)
+                .miniTransitionProgress(state)
                 .padding(horizontal = 16.dp, vertical = 5.dp)
                 .testTag("dynamic-mini-player"),
             verticalAlignment = Alignment.CenterVertically,
@@ -267,7 +268,7 @@ internal fun LiquidMiniPlayer(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    current.track.artists.joinToString(" / ") { it.name },
+                    crossfadeLabel() ?: current.track.artists.joinToString(" / ") { it.name },
                     style = MaterialTheme.typography.bodySmall,
                     color = FnTextSecondary,
                     maxLines = 1,
