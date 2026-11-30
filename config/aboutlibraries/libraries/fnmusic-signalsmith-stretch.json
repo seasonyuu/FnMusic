@@ -1,0 +1,15 @@
+{
+  "uniqueId": "fnmusic-signalsmith-stretch",
+  "name": "Signalsmith Stretch / DSP",
+  "artifactVersion": "1.1.0 (44c8f865af9da8c29cc4a70a2d5a3ec83639c711)",
+  "developers": [
+    {
+      "name": "Geraint Luff / Signalsmith Audio Ltd."
+    }
+  ],
+  "website": "https://github.com/Signalsmith-Audio/signalsmith-stretch",
+  "licenses": [
+    "fnmusic-signalsmith-stretch"
+  ],
+  "description": "Bundled native pitch-preserving time stretch and DSP headers."
+}

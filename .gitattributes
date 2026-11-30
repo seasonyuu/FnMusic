@@ -2,3 +2,6 @@
 core/airplay/src/main/cpp/patches/*.patch whitespace=-blank-at-eol,-blank-at-eof
 # Preserve the pinned third-party snapshot byte-for-byte (verified by SHA-256).
 third_party/airplay2-sender/third_party/ed25519/src/* whitespace=-blank-at-eol
+# Preserve the pinned Signalsmith headers without reformatting upstream sources.
+third_party/signalsmith-stretch/*.h whitespace=-blank-at-eol,-space-before-tab
+third_party/signalsmith-stretch/dsp/*.h whitespace=-blank-at-eol,-space-before-tab

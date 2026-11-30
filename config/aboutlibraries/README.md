@@ -14,6 +14,8 @@ The original license and notice texts are copied verbatim from:
 
 - `third_party/accompanist-lyrics-{core,ui}/LICENSE`
 - `third_party/licenses/liquid-glass-widgets.txt`
+- `third_party/signalsmith-stretch/{LICENSE.txt,dsp/LICENSE.txt}`
+- `third_party/licenses/{beat-this,htdemucs}.txt` (optional downloaded models)
 - `third_party/airplay2-sender/{LICENSE,NOTICE,licenses/THIRD-PARTY-NOTICES.txt}`
 - `third_party/airplay2-sender/third_party/ed25519/LICENSE.txt`
 - `LICENSE` (FnMusic-authored code and documentation)

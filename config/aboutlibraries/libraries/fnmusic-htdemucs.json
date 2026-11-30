@@ -1,0 +1,15 @@
+{
+  "uniqueId": "fnmusic-htdemucs",
+  "name": "HT Demucs model",
+  "artifactVersion": "4.0.1 / AutoMix v2 FP32",
+  "developers": [
+    {
+      "name": "Meta Platforms, Inc. and affiliates"
+    }
+  ],
+  "website": "https://github.com/facebookresearch/demucs",
+  "licenses": [
+    "fnmusic-htdemucs"
+  ],
+  "description": "Optional model, downloaded only at the user’s request; weights are not bundled in the APK."
+}

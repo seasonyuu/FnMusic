@@ -51,6 +51,7 @@ android {
         applicationId = "com.seasonyuu.fnmusic"
         minSdk = 26
         targetSdk = 37
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         versionCode = releaseVersionCode
         versionName = releaseVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -107,6 +108,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:player"))
+    implementation(project(":core:automix"))
     implementation(project(":data"))
     implementation(project(":feature:session"))
     implementation(project(":feature:music"))

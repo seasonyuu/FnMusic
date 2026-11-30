@@ -1,3 +1,17 @@
+# AutoMix
+
+For AutoMix, `signalsmith-stretch/` contains the unmodified MIT-licensed
+Signalsmith Stretch 1.1.0 headers and its pinned DSP dependency. Its
+[source record](signalsmith-stretch/SOURCE.md) fixes the revision; JNI is owned by
+FnMusic in `core/automix`. ONNX Runtime Android 1.28.0 comes from Maven and is
+bundled for CPU FP32 inference. Optional Beat This! 1.1.0 and HT Demucs 4.0.1
+weights use the fixed AutoMix v2 archives described in
+[docs/automix.md](../docs/automix.md); weights are not committed or bundled.
+Their original MIT notices are retained in `licenses/beat-this.txt` and
+`licenses/htdemucs.txt`, and all three manual entries are included in the app's
+offline AboutLibraries catalogue. SPlayer-Next PR #429 is a behavioral reference;
+its application and native-engine sources are not vendored.
+
 # Accompanist lyrics
 
 The submodules use NeriPlayer's forks and the exact gitlinks from NeriPlayer
