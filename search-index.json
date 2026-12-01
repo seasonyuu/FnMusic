@@ -1,7 +1,56 @@
 [
-  {"title":"开始使用","description":"下载 APK、安装 FnMusic，并连接自己的飞牛音乐服务。","keywords":"安装 下载 Release APK SHA-256 Android fnOS NAS FN Connect 登录 地址","url":"guide/install.html"},
-  {"title":"浏览曲库与歌单","description":"从首页和音乐库找到歌曲，管理收藏、最近播放与歌单。","keywords":"首页 搜索 歌曲 歌手 专辑 收藏 最近播放 歌单 管理","url":"guide/library.html"},
-  {"title":"播放与音频输出","description":"后台播放、本机设备选择、AirPlay 输出及已知限制。","keywords":"播放器 通知 锁屏 蓝牙 耳机 USB HDMI AirPlay 接收器 音质 缓存","url":"guide/playback.html"},
-  {"title":"歌词与个性化","description":"在线逐词歌词、手动匹配、时间偏移、外观及缓存设置。","keywords":"歌词 网易云 QQ 酷狗 AMLL TTML fnOS 主题 深色 浅色","url":"guide/lyrics.html"},
-  {"title":"常见问题","description":"兼容性、隐私、更新、开源许可和非官方声明。","keywords":"FAQ 帮助 兼容 更新 隐私 权限 开源 许可 非官方","url":"guide/faq.html"}
+  {
+    "title": "开始使用",
+    "description": "下载 APK、安装 FnMusic，并连接自己的飞牛音乐服务。",
+    "keywords": "安装 下载 Release APK SHA-256 Android fnOS NAS FN Connect 登录 地址",
+    "url": "guide/install.html"
+  },
+  {
+    "title": "浏览曲库与歌单",
+    "description": "按分类或文件夹浏览曲库，管理收藏、最近播放与歌单。",
+    "keywords": "首页 搜索 歌曲 歌手 专辑 收藏 最近播放 歌单 管理 文件夹 目录 批量",
+    "url": "guide/library.html"
+  },
+  {
+    "title": "播放与音频输出",
+    "description": "后台播放、本机设备选择、AirPlay、均衡器、播放过渡与定时关闭。",
+    "keywords": "播放器 通知 锁屏 蓝牙 耳机 USB HDMI AirPlay 接收器 音质 缓存",
+    "url": "guide/playback.html"
+  },
+  {
+    "title": "歌词与个性化",
+    "description": "在线逐词歌词、手动匹配、时间偏移、外观及缓存设置。",
+    "keywords": "歌词 网易云 QQ 酷狗 AMLL TTML fnOS 主题 深色 浅色",
+    "url": "guide/lyrics.html"
+  },
+  {
+    "title": "常见问题",
+    "description": "兼容性、隐私、更新、开源许可和非官方声明。",
+    "keywords": "FAQ 帮助 兼容 更新 隐私 权限 开源 许可 非官方",
+    "url": "guide/faq.html"
+  },
+  {
+    "title": "十段均衡器",
+    "description": "七种预设、十个频段、自定义曲线与折叠屏布局。",
+    "keywords": "均衡器 EQ 音色 31Hz 16kHz 预设 自定义 频段",
+    "url": "guide/playback.html#equalizer"
+  },
+  {
+    "title": "交叉过渡",
+    "description": "自然切歌时淡出淡入，选择 1～8 秒时长并了解回退行为。",
+    "keywords": "交叉过渡 淡入 淡出 切歌 衔接 crossfade",
+    "url": "guide/playback.html#transitions"
+  },
+  {
+    "title": "AutoMix Beta",
+    "description": "本地节拍分析与人声保护，配套模型下载、移除及资源要求。",
+    "keywords": "AutoMix 自动混音 节拍 人声 模型 下载 Beat This Demucs Beta",
+    "url": "guide/playback.html#automix"
+  },
+  {
+    "title": "定时关闭",
+    "description": "睡眠定时预设、自定义时长与倒计时行为。",
+    "keywords": "睡眠 定时 关闭 倒计时 暂停",
+    "url": "guide/playback.html#sleep-timer"
+  }
 ]

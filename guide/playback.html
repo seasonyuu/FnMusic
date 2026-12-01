@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#19191c">
-  <meta name="description" content="了解 FnMusic 的后台播放、本机设备切换、AirPlay 输出与缓存设置。">
+  <meta name="description" content="了解 FnMusic 的十段均衡器、交叉过渡、AutoMix Beta、定时关闭与本机及 AirPlay 输出。">
   <link rel="canonical" href="https://seasonyuu.github.io/FnMusic/guide/playback.html">
   <link rel="icon" href="../assets/brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/site.css">
@@ -28,9 +28,30 @@
     </nav></div></aside>
     <article class="docs-content"><div class="breadcrumbs"><a href="../">FnMusic</a><span>/</span><a href="./">使用指南</a><span>/</span><span>播放与音频输出</span></div>
       <h1>让声音，<br>去它该去的地方。</h1>
-<p class="docs-lead">音乐从你的 NAS 传来，由手机播放和控制。播放器支持后台播放、通知与锁屏控制，也提供本机和实验性 AirPlay 输出。</p>
+<p class="docs-lead">音乐从你的 NAS 传来，由手机播放和控制。播放器支持后台播放、通知与锁屏控制，也提供十段均衡器、歌曲过渡、本机和实验性 AirPlay 输出。</p>
 <h2>日常播放</h2>
 <p>播放器提供上一首、下一首、暂停、进度控制和播放队列。离开应用后，可继续通过系统通知或锁屏媒体控件控制播放。原音质为默认选择；设置中也可以选择标准音质。</p>
+<h2 id="equalizer">十段均衡器</h2>
+<p>从「我的 → 播放设置 → 均衡器」或正在播放页面的更多菜单打开。在 31 Hz～16 kHz 之间调整十个频段，也可以选择七种预设快速试听。选择预设会启用均衡器，拖动滑杆可保存自己的曲线，再选择「自定义」即可找回。关闭均衡器会保留已有设置。</p>
+<figure class="guide-capture guide-capture-wide"><a href="../assets/screenshots/equalizer-fold.png"><img src="../assets/screenshots/equalizer-fold.png" alt="Pixel 10 Pro Fold 展开状态的十段均衡器，预设与频段并排展示" width="2076" height="2152" loading="lazy"></a><figcaption>展开内屏下，预设与频段并排显示。截图来自 Pixel 10 Pro Fold 模拟器，点击可查看原图。</figcaption></figure>
+<p>本机 PCM 播放和 AirPlay 使用同一条曲线。提升频段时会预留余量，整体音量可能降低；AirPlay 上的变化要等接收端已有缓冲播放后才会听到。无法解码的编码输出会显示旁路提示。</p>
+<h2 id="transitions">交叉过渡</h2>
+<p>进入「我的 → 播放设置 → 播放过渡」，从默认的「无过渡」切换为「交叉过渡」。时长可选 1～8 秒，初始为 3 秒。自然切歌时，前一首逐渐淡出，后一首逐渐淡入；后曲继续播放已衔接到的位置，不会重播开头。</p>
+<ul><li>本机和 AirPlay 使用同一过渡方式。手动切歌、单曲循环不使用过渡。</li><li>歌曲过短、时长未知、格式不支持或下一首缓冲不足时，使用普通切歌。</li><li>过渡期间，播放器显示实际模式，进度条高亮；封面、歌词和队列在播放交接时更新。</li><li>关闭功能后不再启动新过渡，已经开始的过渡会完成；修改时长用于下一次过渡。</li></ul>
+<h2 id="automix">AutoMix Beta</h2>
+<p>在同一「播放过渡」设置中选择「AutoMix」。它在设备本地分析节拍和人声，结合声部分离、变速和人声保护尝试衔接。开启「无法混音时交叉过渡」后，不能完成 AutoMix 时会尝试普通交叉过渡，回退时长可在下方调整。</p>
+<div class="guide-capture-pair">
+  <figure class="guide-capture"><a href="../assets/screenshots/crossfade-cover.png"><img src="../assets/screenshots/crossfade-cover.png" alt="交叉过渡模式和过渡时长设置" width="1080" height="2364" loading="lazy"></a><figcaption>交叉过渡 · 折叠外屏</figcaption></figure>
+  <figure class="guide-capture"><a href="../assets/screenshots/automix-cover.png"><img src="../assets/screenshots/automix-cover.png" alt="AutoMix Beta 及配套模型下载设置" width="1080" height="2364" loading="lazy"></a><figcaption>AutoMix Beta · 折叠外屏</figcaption></figure>
+</div>
+<h3>准备配套模型</h3>
+<ol><li>点击「全部下载」，安装 Beat This! 与 HT Demucs 两个配套模型。下载合计约 175 MB，解压后约占 262 MB。</li><li>下载过程中可查看进度、取消或重试。只选择 AutoMix 或打开设置不会自动下载。</li><li>两个模型需配套使用，未下载或未就绪时不能执行 AutoMix。已有有效模型会在重试时保留；不再需要时可「全部移除」。</li></ol>
+<p>准备时会额外读取音频并消耗内存与电量。内存不足、温度过高、歌曲条件不合适或准备超时都会回退；若关闭交叉过渡回退，则按普通方式切歌。</p>
+<div class="notice"><p><strong>Beta 使用范围：</strong>模拟器中的离线播放与真实模型验证不能替代实机听音。手机长时间运行的温度与功耗、真实 NAS 并发读取、蓝牙和 AirPlay 接收端的过渡表现仍需进一步验证。</p></div>
+<p>AutoMix 的思路与灵感来自 <a href="https://github.com/SPlayer-Dev/SPlayer-Next">SPlayer-Next</a>。更多细节见 <a href="https://github.com/seasonyuu/FnMusic/blob/main/docs/automix.md">AutoMix 说明</a>。</p>
+<h2 id="sleep-timer">定时关闭</h2>
+<p>在正在播放页面的封面或歌词菜单中打开「定时关闭」。支持 10、20、30、45、60、90 分钟预设，以及 1 分钟至 24 小时的自定义时长。到时暂停并保留队列，重新选择时长会重启倒计时。</p>
+<p>首次开启默认为 30 分钟，之后记住上次选择。关闭开关只取消定时；应用进程结束或设备重启后，进行中的定时不会自动恢复。</p>
 <h2>选择本机输出</h2>
 <p>播放器底部的设备入口会列出 Android 已连接的扬声器、蓝牙媒体设备、有线耳机、USB 或 HDMI 音频设备。请先在系统设置中连接或配对外部设备；FnMusic 不负责扫描和配对蓝牙设备。</p>
 <p>设备切换要以播放时的实际音频路由为准。若系统无法完成切换，应用会暂停并提示重试或打开系统输出选择器。设备断开后也会暂停，不会自行改用扬声器继续播放。</p>
@@ -44,7 +65,7 @@
     </article>
   </main>
   <footer class="site-footer"><div class="container"><div class="footer-main"><div><a class="brand" href="../"><img src="../assets/brand-mark.svg" alt=""><span>FnMusic</span></a><p>你的音乐，随时聆听。FnMusic 是独立开发的非官方第三方客户端，与飞牛官方无关联。连接和兼容性取决于你的 fnOS 音乐服务版本。</p></div><div class="footer-column"><strong>网站</strong><a href="./">使用指南</a><a href="faq.html">常见问题</a><a href="https://github.com/seasonyuu/FnMusic/releases/latest">最新版本</a></div><div class="footer-column"><strong>项目</strong><a href="https://github.com/seasonyuu/FnMusic">GitHub 仓库</a><a href="https://github.com/seasonyuu/FnMusic/blob/main/LICENSE-SCOPE.md">许可范围</a><a href="https://github.com/seasonyuu/FnMusic/issues">反馈问题</a></div></div><div class="footer-bottom"><span>© 2026 FnMusic contributors. 本网站仅介绍非官方项目。</span><span>Made for the music you already own.</span></div></div></footer>
-  <div class="search-overlay" data-search hidden><div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索使用指南"><div class="search-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="搜索连接、AirPlay、歌词…" aria-label="搜索关键词" data-search-input><button type="button" data-search-close>关闭 Esc</button></div><div class="search-results"><p data-search-count>输入关键词搜索使用指南</p><div data-search-results></div></div></div></div>
+  <div class="search-overlay" data-search hidden><div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索使用指南"><div class="search-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="搜索均衡器、AutoMix、歌词…" aria-label="搜索关键词" data-search-input><button type="button" data-search-close>关闭 Esc</button></div><div class="search-results"><p data-search-count>输入关键词搜索使用指南</p><div data-search-results></div></div></div></div>
   <script src="../assets/site.js" defer></script>
 </body>
 </html>

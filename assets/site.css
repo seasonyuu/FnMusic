@@ -177,6 +177,54 @@ img { max-width: 100%; display: block; }
 .search-result span { color: var(--muted); font-size: 12px; }
 .search-result:hover strong { color: #c84433; }
 
+/* v0.4.0: actual Pixel 10 Pro Fold captures, shown without cropping. */
+.hero-notes a { color: #fca18f; text-decoration: underline; text-underline-offset: 4px; }
+.release-showcase { padding: 100px 0; background: #e7e3db; border-top: 1px solid var(--line); }
+.release-showcase .section-heading p { font-size: 16px; }
+.release-showcase :is(h2, h3), .docs-content h2[id] { scroll-margin-top: 30px; }
+.equalizer-showcase { display: grid; grid-template-columns: .75fr 1.25fr; gap: 64px; align-items: center; }
+.release-kicker { display: inline-flex; gap: 10px; align-items: center; color: #a83827; font-size: 14px; font-weight: 800; letter-spacing: .06em; }
+.release-copy h3 { margin: 20px 0; font-family: var(--serif); font-size: clamp(28px, 3vw, 43px); line-height: 1.3; letter-spacing: -.04em; }
+.release-copy p { margin: 14px 0; color: #57534e; font-size: 16px; line-height: 1.9; }
+.release-copy .text-link { margin-top: 14px; font-size: 14px; }
+.fold-capture, .portrait-capture, .guide-capture { margin: 0; min-width: 0; }
+.fold-capture img, .portrait-capture img, .guide-capture img { width: 100%; height: auto; background: #151517; border: 6px solid #262629; border-radius: 20px; box-shadow: 0 18px 40px #29221a20; }
+.fold-capture figcaption, .portrait-capture figcaption, .guide-capture figcaption { margin-top: 16px; color: #69635c; font-size: 13px; line-height: 1.7; }
+.transition-showcase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; padding-top: 72px; margin-top: 72px; border-top: 1px solid #c8c1b7; }
+.transition-feature { display: grid; grid-template-columns: .9fr 1fr; align-items: center; gap: 28px; min-width: 0; }
+.transition-feature h3 { font-size: clamp(25px, 2.2vw, 32px); }
+.portrait-capture img { border-width: 5px; border-radius: 22px; }
+.beta-label { padding: 3px 7px; border: 1px solid #b86e5e; border-radius: 4px; font-size: 12px; letter-spacing: 0; }
+.release-footer { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 52px; padding-top: 28px; border-top: 1px solid #c8c1b7; }
+.release-footer p { max-width: 740px; margin: 0; color: #69635c; font-size: 14px; line-height: 1.8; }
+.release-footer a { flex-shrink: 0; font-size: 14px; }
+.guide-capture-wide { max-width: 640px; margin: 28px auto; }
+.guide-capture-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 620px; margin: 32px auto; }
+@media (max-width: 1100px) {
+  .equalizer-showcase { gap: 32px; grid-template-columns: .8fr 1.2fr; }
+  .transition-showcase { gap: 36px; }
+  .transition-feature { grid-template-columns: 1fr; align-content: start; gap: 22px; }
+  .portrait-capture { width: min(100%, 240px); margin: 0 auto; }
+  .transition-feature .release-copy { max-width: 400px; }
+}
+@media (max-width: 760px) {
+  .release-showcase { padding: 72px 0; }
+  .equalizer-showcase { grid-template-columns: 1fr; gap: 32px; }
+  .release-copy h3 { font-size: 33px; }
+  .transition-showcase { grid-template-columns: 1fr; padding-top: 40px; margin-top: 44px; gap: 48px; }
+  .transition-feature { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+  .transition-feature h3 { font-size: 27px; }
+  .release-footer { display: block; }
+  .release-footer a { margin-top: 22px; }
+}
+@media (max-width: 460px) {
+  .transition-feature { grid-template-columns: 1fr; }
+  .transition-feature .release-copy { grid-row: 1; }
+  .portrait-capture { width: min(100%, 280px); }
+  .guide-capture-pair { gap: 14px; }
+  .guide-capture-pair img { border-width: 3px; border-radius: 13px; }
+}
+
 @media (max-width: 1000px) {
   .hero-inner { grid-template-columns: 1fr 1fr; min-height: 660px; }
   .hero h1 { font-size: clamp(54px, 7vw, 80px); }

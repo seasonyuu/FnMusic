@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#19191c">
-  <meta name="description" content="FnMusic 是面向飞牛音乐服务的非官方 Android 客户端。连接自己的 NAS，浏览曲库，享受 AirPlay 输出和在线歌词。">
+  <meta name="description" content="FnMusic 是面向飞牛音乐服务的非官方 Android 客户端。连接自己的 NAS，享受十段均衡器、交叉过渡、AutoMix Beta、AirPlay 输出和在线歌词。">
   <link rel="canonical" href="https://seasonyuu.github.io/FnMusic/">
   <link rel="icon" href="assets/brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
@@ -33,18 +33,18 @@
         <div class="hero-copy">
           <span class="eyebrow hero-label">YOUR MUSIC, YOUR SPACE · ANDROID</span>
           <h1 id="hero-title">让 NAS 里的<br>音乐，<em>随时听。</em></h1>
-          <p class="hero-description">把自己的飞牛音乐库带到 Android。翻开专辑，找到合适的歌词，再把声音送到手边或同一局域网里的 AirPlay 设备。</p>
+          <p class="hero-description">把自己的飞牛音乐库带到 Android。用均衡器调出喜欢的音色，让下一首自然接上，再把声音送到手边或同一局域网里的 AirPlay 设备。</p>
           <div class="hero-actions">
             <a class="button-primary" href="https://github.com/seasonyuu/FnMusic/releases/latest">获取最新版本 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
             <a class="button-outline" href="guide/install.html">先看如何开始 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
           </div>
-          <div class="hero-notes"><span>Android 8.0+</span><span>连接自己的 NAS</span><span>免费开源</span></div>
+          <div class="hero-notes"><span>Android 8.0+</span><span>连接自己的 NAS</span><span>免费开源</span><a href="#whats-new">v0.4.0 新增功能</a></div>
         </div>
         <div class="hero-stage" aria-label="FnMusic 应用界面预览">
           <div class="record" aria-hidden="true"></div>
           <div class="hero-slab" aria-hidden="true"></div>
-          <div class="phone phone-secondary"><img src="assets/screenshots/library.png" alt="FnMusic 音乐库界面" width="520" height="1138"></div>
-          <div class="phone phone-main"><img src="assets/screenshots/player.png" alt="FnMusic 播放器界面" width="520" height="1138"></div>
+          <div class="phone phone-secondary"><img src="assets/screenshots/library.png" alt="FnMusic 音乐库界面" width="1080" height="2364"></div>
+          <div class="phone phone-main"><img src="assets/screenshots/player.png" alt="FnMusic 播放器界面" width="1080" height="2364"></div>
           <div class="hero-sticker" aria-hidden="true">PRESS<br>PLAY<br><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"></use></svg></div>
         </div>
       </div>
@@ -65,16 +65,49 @@
       </div>
     </section>
 
+    <section class="release-showcase" id="whats-new" aria-labelledby="release-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow eyebrow-accent">NEW IN v0.4.0</span><h2 id="release-title">调出你的音色，<br>接住下一段旋律。</h2></div>
+          <p>十段均衡器、交叉过渡与 AutoMix Beta。下面的真实应用截图来自 Pixel 10 Pro Fold 模拟器，展示展开内屏与折叠外屏的不同布局。</p>
+        </div>
+        <div class="equalizer-showcase">
+          <div class="release-copy">
+            <span class="release-kicker">十段均衡器</span>
+            <h3>展开屏幕，<br>把细节交给耳朵。</h3>
+            <p>从 31 Hz 到 16 kHz，十个频段自由调整。七种预设加上自定义曲线，让不同风格的音乐各得其所。</p>
+            <p>在「我的 → 播放设置」或播放器更多菜单中打开。宽屏下预设和滑杆并排显示，本机 PCM 播放与 AirPlay 共用你的音色设置。</p>
+            <a class="text-link" href="guide/playback.html#equalizer">了解均衡器</a>
+          </div>
+          <figure class="fold-capture">
+            <a href="assets/screenshots/equalizer-fold.png" aria-label="查看展开屏均衡器原图"><img src="assets/screenshots/equalizer-fold.png" alt="Pixel 10 Pro Fold 展开内屏，均衡器预设和十段频率滑杆并排显示" width="2076" height="2152" loading="lazy"></a>
+            <figcaption>Pixel 10 Pro Fold · 展开内屏 · 点击查看原图</figcaption>
+          </figure>
+        </div>
+        <div class="transition-showcase">
+          <article class="transition-feature">
+            <figure class="portrait-capture"><a href="assets/screenshots/crossfade-cover.png" aria-label="查看交叉过渡设置原图"><img src="assets/screenshots/crossfade-cover.png" alt="Pixel 10 Pro Fold 外屏上的交叉过渡设置，可选择 1 至 8 秒过渡时长" width="1080" height="2364" loading="lazy"></a><figcaption>折叠外屏 · 交叉过渡</figcaption></figure>
+            <div class="release-copy"><span class="release-kicker">交叉过渡</span><h3>一首淡出，<br>下一首淡入。</h3><p>自然切歌时，让前后两首短暂交叠。时长可选 1～8 秒，初始为 3 秒。</p><p>在「我的 → 播放设置」启用。默认无过渡；手动切歌和单曲循环仍按原有方式播放。</p><a class="text-link" href="guide/playback.html#transitions">设置歌曲衔接</a></div>
+          </article>
+          <article class="transition-feature">
+            <figure class="portrait-capture"><a href="assets/screenshots/automix-cover.png" aria-label="查看 AutoMix 模型设置原图"><img src="assets/screenshots/automix-cover.png" alt="Pixel 10 Pro Fold 外屏上的 AutoMix Beta 设置，展示配套模型和下载入口" width="1080" height="2364" loading="lazy"></a><figcaption>折叠外屏 · AutoMix Beta</figcaption></figure>
+            <div class="release-copy"><span class="release-kicker">AutoMix <span class="beta-label">Beta</span></span><h3>让节拍参与，<br>让衔接更自然。</h3><p>在设备本地分析节拍与人声，结合声部分离和变速尝试自动衔接。条件不合适时，可回退到交叉过渡。</p><p>需主动下载约 175 MB 的配套模型，解压后约占 262 MB。不会自动下载，实际效果与资源消耗因设备和曲目而异。</p><a class="text-link" href="guide/playback.html#automix">了解模型与使用条件</a></div>
+          </article>
+        </div>
+        <div class="release-footer"><p>播放过渡支持本机与 AirPlay。AutoMix 为可选 Beta 功能，真实设备的听感与长时间运行表现仍在验证中。</p><a class="text-link" href="https://github.com/seasonyuu/FnMusic/releases/tag/v0.4.0">查看 v0.4.0 更新说明</a></div>
+      </div>
+    </section>
+
     <section class="showcase" aria-labelledby="showcase-title">
       <div class="container">
         <div class="section-heading">
           <div><span class="eyebrow eyebrow-accent">A CLOSER LOOK</span><h2 id="showcase-title">每一首歌，<br>都有自己的位置。</h2></div>
-          <p>以下界面取自已获准公开展示的演示曲库。界面会随版本继续调整，截图仅供预览。</p>
+          <p>以下 v0.4.0 界面均在 Pixel 10 Pro Fold 模拟器外屏上截取。封面来自曲库，界面会随版本继续调整。</p>
         </div>
         <div class="screen-gallery">
-          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/library.png" alt="音乐库页面，按不同分类浏览内容" width="520" height="1138"></div><figcaption class="screen-caption"><span>01</span><strong>音乐库</strong><p>从这里找到想听的</p></figcaption></figure>
-          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/player.png" alt="播放器页面，展示封面和播放控制" width="520" height="1138"></div><figcaption class="screen-caption"><span>02</span><strong>播放器</strong><p>让音乐继续</p></figcaption></figure>
-          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/lyrics.png" alt="歌词设置页面，管理在线歌词来源" width="520" height="1138"></div><figcaption class="screen-caption"><span>03</span><strong>歌词设置</strong><p>选择合适的歌词</p></figcaption></figure>
+          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/library.png" alt="音乐库页面，按不同分类浏览内容" width="1080" height="2364"></div><figcaption class="screen-caption"><span>01</span><strong>音乐库</strong><p>从这里找到想听的</p></figcaption></figure>
+          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/player.png" alt="播放器页面，展示封面和播放控制" width="1080" height="2364"></div><figcaption class="screen-caption"><span>02</span><strong>播放器</strong><p>让音乐继续</p></figcaption></figure>
+          <figure class="screen-item"><div class="screen-frame"><img src="assets/screenshots/lyrics.png" alt="歌词设置页面，管理在线歌词来源" width="1080" height="2364"></div><figcaption class="screen-caption"><span>03</span><strong>歌词设置</strong><p>选择合适的歌词</p></figcaption></figure>
         </div>
         <p class="gallery-hint">横向滑动查看更多界面 <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></p>
       </div>
@@ -85,7 +118,7 @@
 
   <footer class="site-footer"><div class="container"><div class="footer-main"><div><a class="brand" href="./"><img src="assets/brand-mark.svg" alt=""><span>FnMusic</span></a><p>你的音乐，随时聆听。FnMusic 是独立开发的非官方第三方客户端，与飞牛官方无关联。连接和兼容性取决于你的 fnOS 音乐服务版本。</p></div><div class="footer-column"><strong>网站</strong><a href="guide/">使用指南</a><a href="guide/faq.html">常见问题</a><a href="https://github.com/seasonyuu/FnMusic/releases/latest">最新版本</a></div><div class="footer-column"><strong>项目</strong><a href="https://github.com/seasonyuu/FnMusic">GitHub 仓库</a><a href="https://github.com/seasonyuu/FnMusic/blob/main/LICENSE-SCOPE.md">许可范围</a><a href="https://github.com/seasonyuu/FnMusic/issues">反馈问题</a></div></div><div class="footer-bottom"><span>© 2026 FnMusic contributors. 本网站仅介绍非官方项目。</span><span>Made for the music you already own.</span></div></div></footer>
 
-  <div class="search-overlay" data-search hidden><div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索使用指南"><div class="search-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="搜索连接、AirPlay、歌词…" aria-label="搜索关键词" data-search-input><button type="button" data-search-close>关闭 Esc</button></div><div class="search-results"><p data-search-count>输入关键词搜索使用指南</p><div data-search-results></div></div></div></div>
+  <div class="search-overlay" data-search hidden><div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索使用指南"><div class="search-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="搜索均衡器、AutoMix、歌词…" aria-label="搜索关键词" data-search-input><button type="button" data-search-close>关闭 Esc</button></div><div class="search-results"><p data-search-count>输入关键词搜索使用指南</p><div data-search-results></div></div></div></div>
   <script src="assets/site.js" defer></script>
 </body>
 </html>
