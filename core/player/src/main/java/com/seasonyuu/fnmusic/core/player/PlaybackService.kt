@@ -213,6 +213,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    @OptIn(UnstableApi::class)
     override fun onDestroy() {
         if (::outputs.isInitialized) outputs.close()
         progressReportJob?.cancel()

@@ -13,6 +13,7 @@ not a checklist to run for every edit. Build prerequisites are in the
 | One regression | Add `--tests '*RelevantTestClass'` to that module's unit-test task |
 | App wiring or resources | `./gradlew :app:assembleDebug` plus tests for affected behavior |
 | Shared changes spanning Android modules | `./gradlew testDebugUnitTest` |
+| Reproduce the main-branch CI build, including Android lint | `./gradlew test lint assembleDebug` |
 | Python verification tools | `python3 -m unittest discover -s scripts -p 'test_verify_*.py' -v` |
 
 `:core:model` is a Kotlin/JVM module, so its test task is `:core:model:test`,
