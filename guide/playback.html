@@ -32,8 +32,9 @@
 <h2>日常播放</h2>
 <p>播放器提供上一首、下一首、暂停、进度控制和播放队列。离开应用后，可继续通过系统通知或锁屏媒体控件控制播放。原音质为默认选择；设置中也可以选择标准音质。</p>
 <h2 id="equalizer">十段均衡器</h2>
-<p>从「我的 → 播放设置 → 均衡器」或正在播放页面的更多菜单打开。在 31 Hz～16 kHz 之间调整十个频段，也可以选择七种预设快速试听。选择预设会启用均衡器，拖动滑杆可保存自己的曲线，再选择「自定义」即可找回。关闭均衡器会保留已有设置。</p>
-<figure class="guide-capture guide-capture-wide"><a href="../assets/screenshots/equalizer-fold.png"><img src="../assets/screenshots/equalizer-fold.png" alt="Pixel 10 Pro Fold 展开状态的十段均衡器，预设与频段并排展示" width="2076" height="2152" loading="lazy"></a><figcaption>展开内屏下，预设与频段并排显示。截图来自 Pixel 10 Pro Fold 模拟器，点击可查看原图。</figcaption></figure>
+<p>从「我的 → 播放设置 → 均衡器」或正在播放页面的更多菜单打开。在 31 Hz～16 kHz 之间调整十个频段，也可以选择七种预设快速试听。先开启均衡器，再选择预设或拖动滑杆调整音色。拖动滑杆可保存自己的曲线，再选择「自定义」即可找回。关闭后，预设、手动调节入口和频段滑杆会灰显且不可操作，已有设置仍会保留，重新开启后恢复调节。</p>
+<figure class="guide-capture guide-capture-wide"><a href="../assets/screenshots/equalizer-fold.png?v=0.4.1"><img src="../assets/screenshots/equalizer-fold.png?v=0.4.1" alt="Pixel 10 Pro Fold 展开状态的十段均衡器，预设与频段并排展示" width="2076" height="2152" loading="lazy"></a><figcaption>v0.4.1 · 展开内屏的均衡器设置页，预设与频段并排显示。点击可查看原图。</figcaption></figure>
+<figure class="guide-capture guide-capture-portrait"><a href="../assets/screenshots/equalizer-disabled-cover.png"><img src="../assets/screenshots/equalizer-disabled-cover.png" alt="Pixel 10 Pro Fold 外屏上关闭均衡器后，预设和已展开的滑杆灰显，原曲线保持不变" width="1080" height="2364" loading="lazy"></a><figcaption>v0.4.1 · 关闭后调节区禁用，保留已选预设和曲线。</figcaption></figure>
 <p>本机 PCM 播放和 AirPlay 使用同一条曲线。提升频段时会预留余量，整体音量可能降低；AirPlay 上的变化要等接收端已有缓冲播放后才会听到。无法解码的编码输出会显示旁路提示。</p>
 <h2 id="transitions">交叉过渡</h2>
 <p>进入「我的 → 播放设置 → 播放过渡」，从默认的「无过渡」切换为「交叉过渡」。时长可选 1～8 秒，初始为 3 秒。自然切歌时，前一首逐渐淡出，后一首逐渐淡入；后曲继续播放已衔接到的位置，不会重播开头。</p>
@@ -41,8 +42,8 @@
 <h2 id="automix">AutoMix Beta</h2>
 <p>在同一「播放过渡」设置中选择「AutoMix」。它在设备本地分析节拍和人声，结合声部分离、变速和人声保护尝试衔接。开启「无法混音时交叉过渡」后，不能完成 AutoMix 时会尝试普通交叉过渡，回退时长可在下方调整。</p>
 <div class="guide-capture-pair">
-  <figure class="guide-capture"><a href="../assets/screenshots/crossfade-cover.png"><img src="../assets/screenshots/crossfade-cover.png" alt="交叉过渡模式和过渡时长设置" width="1080" height="2364" loading="lazy"></a><figcaption>交叉过渡 · 折叠外屏</figcaption></figure>
-  <figure class="guide-capture"><a href="../assets/screenshots/automix-cover.png"><img src="../assets/screenshots/automix-cover.png" alt="AutoMix Beta 及配套模型下载设置" width="1080" height="2364" loading="lazy"></a><figcaption>AutoMix Beta · 折叠外屏</figcaption></figure>
+  <figure class="guide-capture"><a href="../assets/screenshots/crossfade-cover.png?v=0.4.1"><img src="../assets/screenshots/crossfade-cover.png?v=0.4.1" alt="交叉过渡模式和过渡时长设置" width="1080" height="2364" loading="lazy"></a><figcaption>交叉过渡 · 折叠外屏</figcaption></figure>
+  <figure class="guide-capture"><a href="../assets/screenshots/automix-cover.png?v=0.4.1"><img src="../assets/screenshots/automix-cover.png?v=0.4.1" alt="AutoMix Beta 及配套模型下载设置" width="1080" height="2364" loading="lazy"></a><figcaption>AutoMix Beta · 折叠外屏</figcaption></figure>
 </div>
 <h3>准备配套模型</h3>
 <ol><li>点击「全部下载」，安装 Beat This! 与 HT Demucs 两个配套模型。下载合计约 175 MB，解压后约占 262 MB。</li><li>下载过程中可查看进度、取消或重试。只选择 AutoMix 或打开设置不会自动下载。</li><li>两个模型需配套使用，未下载或未就绪时不能执行 AutoMix。已有有效模型会在重试时保留；不再需要时可「全部移除」。</li></ol>

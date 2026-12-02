@@ -198,6 +198,7 @@ img { max-width: 100%; display: block; }
 .release-footer { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 52px; padding-top: 28px; border-top: 1px solid #c8c1b7; }
 .release-footer p { max-width: 740px; margin: 0; color: #69635c; font-size: 14px; line-height: 1.8; }
 .release-footer a { flex-shrink: 0; font-size: 14px; }
+.guide-capture-portrait { max-width: 300px; margin: 28px auto; }
 .guide-capture-wide { max-width: 640px; margin: 28px auto; }
 .guide-capture-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 620px; margin: 32px auto; }
 @media (max-width: 1100px) {

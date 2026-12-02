@@ -1,15 +1,16 @@
 # Website screenshots
 
-Captured on 2026-12-01 from the `Pixel_10_Pro_Fold` AVD using the Android app built from `v0.4.0` (`dcaa083`). The capture build is the debug variant of the same release source. No image compositing, UI replacement or cropping is applied.
+Captured from the `Pixel_10_Pro_Fold` AVD. The settings screenshots were refreshed on 2026-12-02 using the debug build of `v0.4.1` (`a5758c3`). The unchanged library, player and lyrics screenshots were captured on 2026-12-01 using `v0.4.0` (`dcaa083`). No image compositing, UI replacement or cropping is applied.
 
-| File | Screen | Native size |
-| --- | --- | --- |
-| `equalizer-fold.png` | Expanded inner display, player equalizer sheet | 2076 × 2152 |
-| `crossfade-cover.png` | Folded cover display, crossfade settings | 1080 × 2364 |
-| `automix-cover.png` | Folded cover display, AutoMix settings with models not downloaded | 1080 × 2364 |
-| `library.png` | Folded cover display, music library | 1080 × 2364 |
-| `player.png` | Folded cover display, paused player | 1080 × 2364 |
-| `lyrics.png` | Folded cover display, online lyrics settings | 1080 × 2364 |
+| File | Screen | Native size | Version |
+| --- | --- | --- | --- |
+| `equalizer-fold.png` | Expanded inner display, enabled equalizer settings page | 2076 × 2152 | v0.4.1 |
+| `equalizer-disabled-cover.png` | Folded cover display, disabled equalizer with manual controls expanded | 1080 × 2364 | v0.4.1 |
+| `crossfade-cover.png` | Folded cover display, crossfade settings | 1080 × 2364 | v0.4.1 |
+| `automix-cover.png` | Folded cover display, AutoMix settings with models not downloaded | 1080 × 2364 | v0.4.1 |
+| `library.png` | Folded cover display, music library | 1080 × 2364 | v0.4.0 |
+| `player.png` | Folded cover display, paused player | 1080 × 2364 | v0.4.0 |
+| `lyrics.png` | Folded cover display, online lyrics settings | 1080 × 2364 | v0.4.0 |
 
 The emulator was updated in place. Existing application data was preserved; the original equalizer state, transition mode/duration and device posture were restored after capture. No model download or playback was started for these images.
 
