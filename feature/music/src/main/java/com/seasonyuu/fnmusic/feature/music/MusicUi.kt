@@ -691,7 +691,7 @@ fun MusicShell(
                 MusicPage.Albums, MusicPage.Artists, MusicPage.Playlists,
             )) || navigation.current.detail is LibraryDetail.ArtistPage || navigation.current.detail is LibraryDetail.PlaylistPage
             FnProgressiveSystemBars(
-                showTopBlur = !playerComposed && !collectionPage && navigation.current.page !in setOf(MusicPage.OnlineLyricsSettings, MusicPage.About, MusicPage.OpenSourceLibraries, MusicPage.OpenSourceDetail) && navigation.current.detail !is LibraryDetail.AlbumPage,
+                showTopBlur = !playerComposed && !collectionPage && navigation.current.page !in setOf(MusicPage.PlaybackSettings, MusicPage.OnlineLyricsSettings, MusicPage.About, MusicPage.OpenSourceLibraries, MusicPage.OpenSourceDetail) && navigation.current.detail !is LibraryDetail.AlbumPage,
                 topBlur = { backdrop ->
                     // Only the content pane is recorded in this backdrop. Keep the
                     // overlay out of the sidebar/rail, including after fold changes.

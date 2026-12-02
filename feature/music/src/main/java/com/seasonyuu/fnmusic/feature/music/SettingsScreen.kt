@@ -129,14 +129,12 @@ internal fun PlaybackSettingsScreen(
     onBack: () -> Unit,
 ) {
     val eq = equalizer?.settings?.collectAsState()?.value
-    Column(
-        Modifier.fillMaxSize().testTag("playback-settings-page")
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-    ) {
-        Box(Modifier.padding(horizontal = 20.dp)) { PageTitle("播放设置", onBack) }
+    Box(Modifier.fillMaxSize().testTag("playback-settings-page")) {
+      CollectionPage("播放设置", onBack, headingGone = { true }) { _, top ->
         LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = edgeToEdgeContentPadding(horizontal = 20.dp, top = 20.dp, bottom = 20.dp, includeTopInset = false),
+            modifier = Modifier.fillMaxSize().testTag("playback-settings-list")
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            contentPadding = edgeToEdgeContentPadding(horizontal = 20.dp, top = top + 8.dp, bottom = 20.dp, includeTopInset = false),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item {
@@ -147,6 +145,7 @@ internal fun PlaybackSettingsScreen(
             }
             crossfade?.let { controller -> item { CrossfadeSettingsCard(controller) } }
         }
+      }
     }
 }
 

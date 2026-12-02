@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -66,49 +65,55 @@ internal fun EqualizerEditor(controller: EqualizerController, modifier: Modifier
     var manual by rememberSaveable { mutableStateOf(false) }
     val fontScale = LocalDensity.current.fontScale
     val colors = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier.background(colors.background)) {
+    BoxWithConstraints(modifier.then(if (back == null) Modifier.background(colors.background) else Modifier)) {
         val wide = maxWidth >= 540.dp * fontScale.coerceAtLeast(1f)
-        val bottomOverlay = if (back == null) 0.dp else LocalBottomOverlayPadding.current
-        Column(Modifier.fillMaxSize().padding(bottom = bottomOverlay).verticalScroll(rememberScrollState()).padding(
-            start = 20.dp, end = 20.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (back != null) IconButton(onClick = back) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", tint = FnTextPrimary)
+        Column(Modifier.fillMaxSize()) {
+            if (back != null) {
+                Box(Modifier.padding(horizontal = 20.dp)) { PageTitle("均衡器", back) }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("均衡器", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold, color = FnTextPrimary)
-                LiquidToggle(checked = settings.enabled, enabled = ready,
-                    onCheckedChange = { controller.update(settings.copy(enabled = it)) },
-                    modifier = Modifier.sizeIn(minHeight = 48.dp).semantics { contentDescription = "启用均衡器" })
-            }
-            if (settings.enabled && encoded) Text("当前输出使用编码直通，均衡器未生效", color = FnTextSecondary)
-            error?.let { Text(it, color = colors.error) }
-
-            val presets: @Composable () -> Unit = {
-                PresetGrid(settings, ready) { controller.update(settings.copy(enabled = true, preset = it)) }
-            }
-            val bands: @Composable () -> Unit = {
-                BandControls(settings, ready, controller) { manual = true }
-            }
-            if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.weight(.95f)) { presets() }
-                    Column(Modifier.weight(1.25f)) {
-                        SectionLabel("手动调节")
-                        bands()
-                    }
-                }
+            val contentPadding = if (back == null) {
+                PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)
             } else {
-                presets()
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(FnCard).clickable(role = Role.Button) { manual = !manual }
-                    .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
-                    Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        if (manual) "收起" else "展开", tint = FnTextSecondary)
+                edgeToEdgeContentPadding(horizontal = 20.dp, top = 20.dp, bottom = 28.dp, includeTopInset = false)
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(contentPadding),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (back == null) "均衡器" else "启用均衡器", Modifier.weight(1f),
+                        style = if (back == null) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleMedium,
+                        fontWeight = if (back == null) FontWeight.Bold else null, color = FnTextPrimary)
+                    LiquidToggle(checked = settings.enabled, enabled = ready,
+                        onCheckedChange = { controller.update(settings.copy(enabled = it)) },
+                        modifier = Modifier.sizeIn(minHeight = 48.dp).semantics { contentDescription = "启用均衡器" })
                 }
-                if (manual) bands()
+                if (settings.enabled && encoded) Text("当前输出使用编码直通，均衡器未生效", color = FnTextSecondary)
+                error?.let { Text(it, color = colors.error) }
+
+                val presets: @Composable () -> Unit = {
+                    PresetGrid(settings, ready) { controller.update(settings.copy(enabled = true, preset = it)) }
+                }
+                val bands: @Composable () -> Unit = {
+                    BandControls(settings, ready, controller) { manual = true }
+                }
+                if (wide) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Column(Modifier.weight(.95f)) { presets() }
+                        Column(Modifier.weight(1.25f)) {
+                            SectionLabel("手动调节")
+                            bands()
+                        }
+                    }
+                } else {
+                    presets()
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        .background(FnCard).clickable(role = Role.Button) { manual = !manual }
+                        .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
+                        Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            if (manual) "收起" else "展开", tint = FnTextSecondary)
+                    }
+                    if (manual) bands()
+                }
             }
         }
     }
