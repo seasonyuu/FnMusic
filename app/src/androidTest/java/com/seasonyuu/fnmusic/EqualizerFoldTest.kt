@@ -97,6 +97,11 @@ class EqualizerFoldTest {
     }
 
     private fun checkEditor() {
+        val toggle = ui.onNodeWithContentDescription("启用均衡器")
+        if (!graph.equalizer.settings.value.enabled) {
+            toggle.performScrollTo().performClick()
+            advance()
+        }
         for (preset in EqualizerPreset.entries.filter { it != EqualizerPreset.Custom }) {
             val option = ui.onNode(hasText(preset.label) and hasClickAction())
             option.performScrollTo().performClick()
@@ -120,10 +125,12 @@ class EqualizerFoldTest {
         click(hasText("自定义"))
         ui.onNodeWithText("自定义").assertIsSelected()
         assertEquals(7, graph.equalizer.settings.value.gains[5])
-        val toggle = ui.onNodeWithContentDescription("启用均衡器")
         toggle.performScrollTo().performClick()
         advance()
-        toggle.assertIsOff().performClick()
+        toggle.assertIsOff()
+        ui.onNodeWithText("自定义").assertIsSelected().assertIsNotEnabled()
+        ui.onNodeWithContentDescription("1 kHz").assertIsNotEnabled()
+        toggle.performClick()
         advance()
         toggle.assertIsOn()
     }

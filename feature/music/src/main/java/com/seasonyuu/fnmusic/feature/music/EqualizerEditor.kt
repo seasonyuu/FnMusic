@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -65,6 +66,7 @@ internal fun EqualizerEditor(controller: EqualizerController, modifier: Modifier
     var manual by rememberSaveable { mutableStateOf(false) }
     val fontScale = LocalDensity.current.fontScale
     val colors = MaterialTheme.colorScheme
+    val controlsEnabled = ready && settings.enabled
     BoxWithConstraints(modifier.then(if (back == null) Modifier.background(colors.background) else Modifier)) {
         val wide = maxWidth >= 540.dp * fontScale.coerceAtLeast(1f)
         Column(Modifier.fillMaxSize()) {
@@ -90,29 +92,32 @@ internal fun EqualizerEditor(controller: EqualizerController, modifier: Modifier
                 error?.let { Text(it, color = colors.error) }
 
                 val presets: @Composable () -> Unit = {
-                    PresetGrid(settings, ready) { controller.update(settings.copy(enabled = true, preset = it)) }
+                    PresetGrid(settings, controlsEnabled) { controller.update(settings.copy(preset = it)) }
                 }
                 val bands: @Composable () -> Unit = {
-                    BandControls(settings, ready, controller) { manual = true }
+                    BandControls(settings, controlsEnabled, controller) { manual = true }
                 }
-                if (wide) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        Column(Modifier.weight(.95f)) { presets() }
-                        Column(Modifier.weight(1.25f)) {
-                            SectionLabel("手动调节")
-                            bands()
+                Column(Modifier.alpha(if (controlsEnabled) 1f else 0.38f),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (wide) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                            Column(Modifier.weight(.95f)) { presets() }
+                            Column(Modifier.weight(1.25f)) {
+                                SectionLabel("手动调节")
+                                bands()
+                            }
                         }
+                    } else {
+                        presets()
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .background(FnCard).clickable(enabled = controlsEnabled, role = Role.Button) { manual = !manual }
+                            .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
+                            Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                if (manual) "收起" else "展开", tint = FnTextSecondary)
+                        }
+                        if (manual) bands()
                     }
-                } else {
-                    presets()
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                        .background(FnCard).clickable(role = Role.Button) { manual = !manual }
-                        .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
-                        Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            if (manual) "收起" else "展开", tint = FnTextSecondary)
-                    }
-                    if (manual) bands()
                 }
             }
         }
@@ -126,19 +131,19 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun PresetGrid(settings: EqualizerSettings, ready: Boolean, select: (EqualizerPreset) -> Unit) {
+private fun PresetGrid(settings: EqualizerSettings, enabled: Boolean, select: (EqualizerPreset) -> Unit) {
     Column {
         SectionLabel("音效预设")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             EqualizerPreset.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { preset ->
-                        val selected = settings.enabled && settings.preset == preset
+                        val selected = settings.preset == preset
                         val ink = if (selected) FnAccent else FnTextSecondary
                         val gains = if (preset == EqualizerPreset.Custom) settings.custom else preset.curve
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                             .background(if (selected) FnAccent.copy(alpha = .13f) else FnCard)
-                            .selectable(selected, enabled = ready, role = Role.RadioButton) { select(preset) }
+                            .selectable(selected, enabled = enabled, role = Role.RadioButton) { select(preset) }
                             .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(preset.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
@@ -160,7 +165,7 @@ private fun PresetGrid(settings: EqualizerSettings, ready: Boolean, select: (Equ
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BandControls(settings: EqualizerSettings, ready: Boolean, controller: EqualizerController, onEdit: () -> Unit) {
+private fun BandControls(settings: EqualizerSettings, enabled: Boolean, controller: EqualizerController, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
         .background(FnCard).padding(horizontal = 12.dp)) {
         equalizerFrequencies.forEachIndexed { index, frequency ->
@@ -179,7 +184,7 @@ private fun BandControls(settings: EqualizerSettings, ready: Boolean, controller
                 }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
                     contentDescription = label
                     stateDescription = level
-                }, enabled = ready, valueRange = -12f..12f, steps = 23, onValueChangeFinished = controller::save,
+                }, enabled = enabled, valueRange = -12f..12f, steps = 23, onValueChangeFinished = controller::save,
                     thumb = {
                         Spacer(Modifier.size(20.dp).shadow(2.dp, CircleShape).background(Color.White, CircleShape))
                     },
