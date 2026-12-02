@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -19,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -66,49 +66,59 @@ internal fun EqualizerEditor(controller: EqualizerController, modifier: Modifier
     var manual by rememberSaveable { mutableStateOf(false) }
     val fontScale = LocalDensity.current.fontScale
     val colors = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier.background(colors.background)) {
+    val controlsEnabled = ready && settings.enabled
+    BoxWithConstraints(modifier.then(if (back == null) Modifier.background(colors.background) else Modifier)) {
         val wide = maxWidth >= 540.dp * fontScale.coerceAtLeast(1f)
-        val bottomOverlay = if (back == null) 0.dp else LocalBottomOverlayPadding.current
-        Column(Modifier.fillMaxSize().padding(bottom = bottomOverlay).verticalScroll(rememberScrollState()).padding(
-            start = 20.dp, end = 20.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (back != null) IconButton(onClick = back) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", tint = FnTextPrimary)
+        Column(Modifier.fillMaxSize()) {
+            if (back != null) {
+                Box(Modifier.padding(horizontal = 20.dp)) { PageTitle("均衡器", back) }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("均衡器", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold, color = FnTextPrimary)
-                LiquidToggle(checked = settings.enabled, enabled = ready,
-                    onCheckedChange = { controller.update(settings.copy(enabled = it)) },
-                    modifier = Modifier.sizeIn(minHeight = 48.dp).semantics { contentDescription = "启用均衡器" })
+            val contentPadding = if (back == null) {
+                PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp)
+            } else {
+                edgeToEdgeContentPadding(horizontal = 20.dp, top = 20.dp, bottom = 28.dp, includeTopInset = false)
             }
-            if (settings.enabled && encoded) Text("当前输出使用编码直通，均衡器未生效", color = FnTextSecondary)
-            error?.let { Text(it, color = colors.error) }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(contentPadding),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (back == null) "均衡器" else "启用均衡器", Modifier.weight(1f),
+                        style = if (back == null) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleMedium,
+                        fontWeight = if (back == null) FontWeight.Bold else null, color = FnTextPrimary)
+                    LiquidToggle(checked = settings.enabled, enabled = ready,
+                        onCheckedChange = { controller.update(settings.copy(enabled = it)) },
+                        modifier = Modifier.sizeIn(minHeight = 48.dp).semantics { contentDescription = "启用均衡器" })
+                }
+                if (settings.enabled && encoded) Text("当前输出使用编码直通，均衡器未生效", color = FnTextSecondary)
+                error?.let { Text(it, color = colors.error) }
 
-            val presets: @Composable () -> Unit = {
-                PresetGrid(settings, ready) { controller.update(settings.copy(enabled = true, preset = it)) }
-            }
-            val bands: @Composable () -> Unit = {
-                BandControls(settings, ready, controller) { manual = true }
-            }
-            if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.weight(.95f)) { presets() }
-                    Column(Modifier.weight(1.25f)) {
-                        SectionLabel("手动调节")
-                        bands()
+                val presets: @Composable () -> Unit = {
+                    PresetGrid(settings, controlsEnabled) { controller.update(settings.copy(preset = it)) }
+                }
+                val bands: @Composable () -> Unit = {
+                    BandControls(settings, controlsEnabled, controller) { manual = true }
+                }
+                Column(Modifier.alpha(if (controlsEnabled) 1f else 0.38f),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (wide) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                            Column(Modifier.weight(.95f)) { presets() }
+                            Column(Modifier.weight(1.25f)) {
+                                SectionLabel("手动调节")
+                                bands()
+                            }
+                        }
+                    } else {
+                        presets()
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .background(FnCard).clickable(enabled = controlsEnabled, role = Role.Button) { manual = !manual }
+                            .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
+                            Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                if (manual) "收起" else "展开", tint = FnTextSecondary)
+                        }
+                        if (manual) bands()
                     }
                 }
-            } else {
-                presets()
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(FnCard).clickable(role = Role.Button) { manual = !manual }
-                    .heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("手动调节", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = FnTextPrimary)
-                    Icon(if (manual) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        if (manual) "收起" else "展开", tint = FnTextSecondary)
-                }
-                if (manual) bands()
             }
         }
     }
@@ -121,19 +131,19 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun PresetGrid(settings: EqualizerSettings, ready: Boolean, select: (EqualizerPreset) -> Unit) {
+private fun PresetGrid(settings: EqualizerSettings, enabled: Boolean, select: (EqualizerPreset) -> Unit) {
     Column {
         SectionLabel("音效预设")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             EqualizerPreset.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { preset ->
-                        val selected = settings.enabled && settings.preset == preset
+                        val selected = settings.preset == preset
                         val ink = if (selected) FnAccent else FnTextSecondary
                         val gains = if (preset == EqualizerPreset.Custom) settings.custom else preset.curve
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                             .background(if (selected) FnAccent.copy(alpha = .13f) else FnCard)
-                            .selectable(selected, enabled = ready, role = Role.RadioButton) { select(preset) }
+                            .selectable(selected, enabled = enabled, role = Role.RadioButton) { select(preset) }
                             .heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(preset.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
@@ -155,7 +165,7 @@ private fun PresetGrid(settings: EqualizerSettings, ready: Boolean, select: (Equ
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BandControls(settings: EqualizerSettings, ready: Boolean, controller: EqualizerController, onEdit: () -> Unit) {
+private fun BandControls(settings: EqualizerSettings, enabled: Boolean, controller: EqualizerController, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
         .background(FnCard).padding(horizontal = 12.dp)) {
         equalizerFrequencies.forEachIndexed { index, frequency ->
@@ -174,7 +184,7 @@ private fun BandControls(settings: EqualizerSettings, ready: Boolean, controller
                 }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics {
                     contentDescription = label
                     stateDescription = level
-                }, enabled = ready, valueRange = -12f..12f, steps = 23, onValueChangeFinished = controller::save,
+                }, enabled = enabled, valueRange = -12f..12f, steps = 23, onValueChangeFinished = controller::save,
                     thumb = {
                         Spacer(Modifier.size(20.dp).shadow(2.dp, CircleShape).background(Color.White, CircleShape))
                     },
